@@ -2,23 +2,17 @@
 
 Next.js church website and administration portal.
 
-## Live preview
+## Live
 - Website: https://goshen-adenta-ministries.vercel.app
-- Admin preview: https://goshen-adenta-ministries.vercel.app/admin
-- Database health: https://goshen-adenta-ministries.vercel.app/api/health
+- Admin: https://goshen-adenta-ministries.vercel.app/admin
+- First administrator setup: https://goshen-adenta-ministries.vercel.app/admin/setup
+- Login: https://goshen-adenta-ministries.vercel.app/admin/login
 
-## Stack
-- Next.js 15 / React 19
-- Neon PostgreSQL (dedicated church database)
-- Vercel deployment from GitHub main branch
+## Security
+Admin sessions are signed with the encrypted Vercel environment variable AUTH_SECRET and stored in an HTTP-only, secure, same-site cookie. Passwords are hashed with bcrypt. The first Super Admin is created once through the setup route using ADMIN_BOOTSTRAP_TOKEN. Never share the bootstrap token publicly. Remove ADMIN_BOOTSTRAP_TOKEN from Vercel after the first administrator is created.
 
 ## Database
-The initial church schema is in `database/schema.sql`. Tables cover administrator accounts, members, ministries, ministry membership, events, service schedules, sermons, announcements, giving records, and livestream settings.
+Neon PostgreSQL schema is in database/schema.sql. Tables include administrator accounts, members, ministries, events, services, sermons, announcements, giving records, and livestream settings.
 
 ## Environment
-Copy `.env.example` to `.env.local` and configure `DATABASE_URL`. Set `NEXT_PUBLIC_YOUTUBE_CHANNEL_ID` and `NEXT_PUBLIC_YOUTUBE_LIVE_VIDEO_ID` after the church channel and live stream are confirmed.
-
-## Development
-Run `npm install`, then `npm run dev`.
-
-**Security note:** the admin page is currently a dashboard scaffold, not a production-secured admin system. Before recording real member or financial information, implement authentication, authorization, audit logging, input validation, and protected server-side CRUD routes. Do not store plaintext passwords.
+DATABASE_URL, AUTH_SECRET, ADMIN_BOOTSTRAP_TOKEN. The latter should be removed after initial setup. Set NEXT_PUBLIC_YOUTUBE_CHANNEL_ID and NEXT_PUBLIC_YOUTUBE_LIVE_VIDEO_ID when the official channel details are confirmed.
