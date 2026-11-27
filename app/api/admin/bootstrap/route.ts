@@ -10,15 +10,15 @@ function safeEqual(a: string, b: string) {
 }
 export async function POST(request: NextRequest) {
   const expected = process.env.ADMIN_BOOTSTRAP_TOKEN;
-  const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
+  const supplied = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") || "";
   if (!expected || !safeEqual(expected, supplied)) return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   try {
     const body = await request.json();
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    if (name.length < 2 || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 200) {
-      return NextResponse.json({ error: "Enter a name, valid email, and password of at least 12 characters." }, { status: 400 });
+    if (name.length < 2 || name.length > 160 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || password.length > 8) {
+      return NextResponse.json({ error: "Enter a name, valid email, and password between 6 and 8 characters." }, { status: 400 });
     }
     const sql = getDb();
     const existing = await sql`SELECT COUNT(*)::int AS count FROM admin_users`;
