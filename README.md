@@ -1,1 +1,24 @@
-# Goshen Adenta Ministries\n\nNext.js church website and administration portal.\n\n## Features\n- Public church landing page with service times, events and visit information\n- YouTube live stream embed configured through environment variables\n- Administration workspace preview for church operations\n- Neon PostgreSQL database project provisioned separately\n\n## Setup\n1. Copy `.env.example` to `.env.local`.\n2. Set `DATABASE_URL` from the dedicated Neon project.\n3. Set `NEXT_PUBLIC_YOUTUBE_CHANNEL_ID` and `NEXT_PUBLIC_YOUTUBE_LIVE_VIDEO_ID` when the church channel/video is confirmed.\n4. Run `npm install` and `npm run dev`.\n\nThe administration UI is currently a scaffold. Authentication, roles and persisted management modules must be completed before public use.\n
+# Goshen Adenta Ministries
+
+Next.js church website and administration portal.
+
+## Live preview
+- Website: https://goshen-adenta-ministries.vercel.app
+- Admin preview: https://goshen-adenta-ministries.vercel.app/admin
+- Database health: https://goshen-adenta-ministries.vercel.app/api/health
+
+## Stack
+- Next.js 15 / React 19
+- Neon PostgreSQL (dedicated church database)
+- Vercel deployment from GitHub main branch
+
+## Database
+The initial church schema is in `database/schema.sql`. Tables cover administrator accounts, members, ministries, ministry membership, events, service schedules, sermons, announcements, giving records, and livestream settings.
+
+## Environment
+Copy `.env.example` to `.env.local` and configure `DATABASE_URL`. Set `NEXT_PUBLIC_YOUTUBE_CHANNEL_ID` and `NEXT_PUBLIC_YOUTUBE_LIVE_VIDEO_ID` after the church channel and live stream are confirmed.
+
+## Development
+Run `npm install`, then `npm run dev`.
+
+**Security note:** the admin page is currently a dashboard scaffold, not a production-secured admin system. Before recording real member or financial information, implement authentication, authorization, audit logging, input validation, and protected server-side CRUD routes. Do not store plaintext passwords.
