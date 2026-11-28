@@ -1,0 +1,11 @@
+"use client";
+import {useEffect,useState} from "react";
+import {Maximize,Minimize,Wifi,WifiOff} from "lucide-react";
+type Projection={reference:string;translation:string;scripture_text:string;is_visible:boolean;updated_at:string};
+export default function ScriptureScreen(){
+ const [projection,setProjection]=useState<Projection|null>(null);const [connected,setConnected]=useState(false);const [fullscreen,setFullscreen]=useState(false);
+ useEffect(()=>{let active=true;async function refresh(){try{const r=await fetch("/api/scripture",{cache:"no-store"});const j=await r.json();if(active&&r.ok){setProjection(j.projection);setConnected(true);}else if(active)setConnected(false);}catch{if(active)setConnected(false);}}refresh();const timer=window.setInterval(refresh,1800);const onChange=()=>setFullscreen(Boolean(document.fullscreenElement));document.addEventListener("fullscreenchange",onChange);return()=>{active=false;window.clearInterval(timer);document.removeEventListener("fullscreenchange",onChange);};},[]);
+ async function toggle(){if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
+ const visible=Boolean(projection?.is_visible);
+ return <main className="projectionScreen"><div className="projectionToolbar"><span className="projectionBrand">GOSHEN ADENTA MINISTRIES</span><span className="projectionStatus">{connected?<Wifi size={14}/>:<WifiOff size={14}/>} {connected?"CONNECTED":"RECONNECTING"}</span><button onClick={toggle} aria-label="Toggle fullscreen">{fullscreen?<Minimize size={17}/>:<Maximize size={17}/>} <span>{fullscreen?"Exit full screen":"Full screen"}</span></button></div>{visible&&projection?<section className="projectedPassage"><div className="projectedEyebrow">SCRIPTURE READING</div><h1>{projection.reference}</h1><p>{projection.scripture_text}</p><div className="projectedTranslation">{projection.translation}</div></section>:<section className="projectionWaiting"><div className="projectionCross">✦</div><h1>Goshen Adenta Ministries</h1><p>Scripture will appear here when the media team sends a passage.</p><span>WORSHIP • WORD • FELLOWSHIP</span></section>}<div className="projectionFooter">GOSHEN ADENTA MINISTRIES <span>ADENTA · GHANA</span></div></main>;
+}

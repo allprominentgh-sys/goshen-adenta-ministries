@@ -31,3 +31,6 @@ CREATE INDEX sermons_date_idx ON sermons(sermon_date DESC);
 CREATE INDEX giving_received_at_idx ON giving_records(received_at DESC);
 
 CREATE INDEX announcements_publish_idx ON announcements(is_published, publish_at);
+
+CREATE TABLE IF NOT EXISTS scripture_projection (id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1), reference VARCHAR(180) NOT NULL DEFAULT '', translation VARCHAR(80) NOT NULL DEFAULT 'KJV', scripture_text TEXT NOT NULL DEFAULT '', is_visible BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+INSERT INTO scripture_projection (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
