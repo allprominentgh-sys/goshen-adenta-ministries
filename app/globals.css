@@ -52,3 +52,10 @@
 .mediaAuthCopyright{position:absolute;bottom:22px;left:16px;right:16px;text-align:center;font-size:8px;letter-spacing:2px;color:#96868c}
 .mediaAuthCopyright span{color:var(--gold);padding:0 7px}
 @media(max-width:600px){.mediaAuthPage{padding:28px 16px 64px;align-items:center}.mediaAuthCard{padding:31px 23px 27px;box-shadow:0 15px 45px rgba(54,37,49,.08)}.mediaAuthBrand{margin-bottom:29px}.mediaAuthHeading h1{font-size:clamp(39px,11vw,49px)}.mediaAuthIntro{font-size:13px;line-height:1.75;margin-bottom:23px}.mediaAuthForm input{height:48px}.mediaAuthFooter{font-size:9px}.mediaAuthCopyright{font-size:7px;letter-spacing:1.5px}}
+
+/* Mobile menu visibility fix: override the desktop .header nav rule */
+@media(max-width:650px){
+  .header .mobileNavPanel{display:flex;position:absolute;top:calc(100% + 14px);right:0;left:auto;z-index:100;width:min(88vw,340px);background:#fbf8f5}
+  .header .mobileNavWrap{display:block;flex:0 0 auto}
+  .header .mobilemenu{display:flex;min-width:44px;min-height:44px;position:relative;z-index:101}
+}
