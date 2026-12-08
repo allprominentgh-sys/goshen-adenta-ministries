@@ -3,6 +3,7 @@ import { readAdminSession } from "@/lib/auth";
 import { memberCookieName, readMemberSession } from "@/lib/member-auth";
 const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/media/login", "/api/admin/first-login", "/members/login", "/members/register", "/api/members/login", "/api/members/register", "/api/members/logout"];
 const MEDIA_API_PATHS = ["/api/admin/podcast", "/api/admin/gallery", "/api/admin/scripture", "/api/media/livestream"];
+// Legacy super_admin accounts and administrator accounts now share one Admin permission level.
 const privileged = ["super_admin", "administrator"];
 export async function middleware(request: NextRequest) {
  const path=request.nextUrl.pathname;
@@ -15,7 +16,7 @@ export async function middleware(request: NextRequest) {
  const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
  if(!session){if(path.startsWith("/api/"))return NextResponse.json({error:"Authentication required"},{status:401});const url=new URL(path.startsWith("/media")?"/media/login":"/admin/login",request.url);url.searchParams.set("next",path);return NextResponse.redirect(url);}
  const pastorArea=path==="/pastor"||path.startsWith("/pastor/")||path.startsWith("/api/pastor/");
- if(pastorArea&&!["pastor","super_admin"].includes(session.role)){if(path.startsWith("/api/"))return NextResponse.json({error:"Not authorised."},{status:403});return NextResponse.redirect(new URL(session.role==="media"?"/media":"/admin",request.url));}
+ if(pastorArea&&session.role!=="pastor"&&!privileged.includes(session.role)){if(path.startsWith("/api/"))return NextResponse.json({error:"Not authorised."},{status:403});return NextResponse.redirect(new URL(session.role==="media"?"/media":"/admin",request.url));}
  const mediaPage=path==="/media"||path.startsWith("/media/"),adminPage=path==="/admin"||path.startsWith("/admin/"),adminApi=path.startsWith("/api/admin/");
  if(mediaPage&&session.role!=="media"&&!privileged.includes(session.role)&&session.role!=="pastor")return NextResponse.redirect(new URL("/admin",request.url));
  if(adminPage&&!privileged.includes(session.role)){if(session.role==="media")return NextResponse.redirect(new URL("/media",request.url));if(session.role==="pastor")return NextResponse.redirect(new URL("/pastor",request.url));return NextResponse.json({error:"Administrative access is required."},{status:403});}
