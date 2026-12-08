@@ -89,3 +89,15 @@
 
 .homeHeaderActions{display:flex;align-items:center;gap:12px}.memberJoinHeader{display:inline-flex;align-items:center;gap:8px;background:#56364f;color:#fff;text-decoration:none;padding:12px 15px;font-size:11px;font-weight:700}.memberHeroJoin{background:#fff;color:#56364f}.memberHeroJoin:hover{background:#f0e8ed}
 @media(max-width:650px){.homeHeaderActions{display:none}}
+
+/* Media workspace multi-platform livestream links */
+.mediaPlatformGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mediaPlatformName{font-weight:700;color:#56364f;font-size:12px;letter-spacing:.4px}
+.mediaOtherPlatforms{border:1px solid #e9e0e4;background:#fcfafb;padding:16px;display:grid;gap:10px}
+.mediaOtherPlatforms>b{font-size:12px;color:#56364f}
+.mediaOtherPlatforms>p{font-size:11px;color:#766e75;margin:0}
+.mediaOtherPlatformRow{display:grid;grid-template-columns:.7fr 1.5fr auto;gap:8px;align-items:center}
+.mediaOtherPlatformRow input{min-width:0}
+.mediaRemoveLink,.adminForm .mediaAddLink{justify-self:start;background:#f0e8ed;color:#56364f;border:1px solid #dfd0da;padding:10px 12px;font-size:11px;cursor:pointer}
+.adminForm .mediaAddLink{background:#56364f;color:white}
+@media(max-width:650px){.mediaPlatformGrid{grid-template-columns:1fr}.mediaOtherPlatformRow{grid-template-columns:1fr}.mediaOtherPlatformRow button{justify-self:start}}
