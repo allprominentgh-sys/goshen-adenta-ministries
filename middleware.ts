@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/auth";
 import { memberCookieName, readMemberSession } from "@/lib/member-auth";
-const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/media/login", "/api/admin/first-login", "/members/login", "/members/register", "/api/members/login", "/api/members/register", "/api/members/logout"];
+const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/pastor/login", "/media/login", "/api/admin/first-login", "/members/login", "/members/register", "/api/members/login", "/api/members/register", "/api/members/logout"];
 const MEDIA_API_PATHS = ["/api/admin/podcast", "/api/admin/gallery", "/api/admin/scripture", "/api/media/livestream"];
-// Legacy super_admin accounts and administrator accounts now share one Admin permission level.
+// Super Admin and Admin share the administrative permission group.
 const privileged = ["super_admin", "administrator"];
 export async function middleware(request: NextRequest) {
  const path=request.nextUrl.pathname;
@@ -14,7 +14,11 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
  }
  const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
- if(!session){if(path.startsWith("/api/"))return NextResponse.json({error:"Authentication required"},{status:401});const url=new URL(path.startsWith("/media")?"/media/login":"/admin/login",request.url);url.searchParams.set("next",path);return NextResponse.redirect(url);}
+ if(!session){
+  if(path.startsWith("/api/"))return NextResponse.json({error:"Authentication required"},{status:401});
+  const loginPath=path.startsWith("/pastor")?"/pastor/login":path.startsWith("/media")?"/media/login":"/admin/login";
+  const url=new URL(loginPath,request.url);url.searchParams.set("next",path);return NextResponse.redirect(url);
+ }
  const pastorArea=path==="/pastor"||path.startsWith("/pastor/")||path.startsWith("/api/pastor/");
  if(pastorArea&&session.role!=="pastor"&&!privileged.includes(session.role)){if(path.startsWith("/api/"))return NextResponse.json({error:"Not authorised."},{status:403});return NextResponse.redirect(new URL(session.role==="media"?"/media":"/admin",request.url));}
  const mediaPage=path==="/media"||path.startsWith("/media/"),adminPage=path==="/admin"||path.startsWith("/admin/"),adminApi=path.startsWith("/api/admin/");
