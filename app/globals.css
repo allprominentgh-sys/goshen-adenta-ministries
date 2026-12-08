@@ -59,3 +59,15 @@
   .header .mobileNavWrap{display:block;flex:0 0 auto}
   .header .mobilemenu{display:flex;min-width:44px;min-height:44px;position:relative;z-index:101}
 }
+
+/* Programme banners: horizontal swipe carousel */
+.programCarousel{width:100%;min-width:0}
+.programCarouselControls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;color:#786d77;font-size:11px}
+.programCarouselControls>div{display:flex;gap:8px}
+.programCarouselControls button{width:38px;height:38px;border:1px solid #d9cbd3;background:#fff;color:#56364f;display:grid;place-items:center;cursor:pointer}
+.programCarouselControls button:hover{background:#56364f;color:#fff}
+.programCarouselRail{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 14px;scrollbar-width:thin;scrollbar-color:#c8b5c1 transparent}
+.programCarouselRail .programBanner{flex:0 0 calc((100% - 18px)/2);scroll-snap-align:start;min-width:0}
+.programCarouselRail::-webkit-scrollbar{height:6px}
+.programCarouselRail::-webkit-scrollbar-thumb{background:#c8b5c1;border-radius:8px}
+@media(max-width:650px){.programCarouselControls{font-size:10px}.programCarouselRail .programBanner{flex-basis:88%;min-height:245px}}
