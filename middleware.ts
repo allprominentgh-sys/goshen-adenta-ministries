@@ -1,36 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/auth";
-
-const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/media/login", "/api/admin/first-login"];
+import { memberCookieName, readMemberSession } from "@/lib/member-auth";
+const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/media/login", "/api/admin/first-login", "/members/login", "/members/register", "/api/members/login", "/api/members/register", "/api/members/logout"];
 const MEDIA_API_PATHS = ["/api/admin/podcast", "/api/admin/gallery", "/api/admin/scripture", "/api/media/livestream"];
 const privileged = ["super_admin", "administrator"];
-
 export async function middleware(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  if (PUBLIC_PATHS.includes(path) || path.startsWith("/api/admin/login") || path.startsWith("/api/admin/bootstrap")) return NextResponse.next();
-
-  const session = await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
-  if (!session) {
-    if (path.startsWith("/api/")) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
-    const url = new URL(path.startsWith("/media") ? "/media/login" : "/admin/login", request.url);
-    url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
-  }
-
-  const pastorArea = path === "/pastor" || path.startsWith("/pastor/") || path.startsWith("/api/pastor/");
-  if (pastorArea && !["pastor", "super_admin"].includes(session.role)) {
-    if (path.startsWith("/api/")) return NextResponse.json({ error: "Not authorised." }, { status: 403 });
-    return NextResponse.redirect(new URL(session.role === "media" ? "/media" : "/admin", request.url));
-  }
-
-  const mediaPage = path === "/media" || path.startsWith("/media/");
-  const adminPage = path === "/admin" || path.startsWith("/admin/");
-  const adminApi = path.startsWith("/api/admin/");
-  if (mediaPage && session.role !== "media" && !privileged.includes(session.role) && session.role !== "pastor") return NextResponse.redirect(new URL("/admin", request.url));
-  if (adminPage && session.role === "media") return NextResponse.redirect(new URL("/media", request.url));
-  if (adminApi && session.role === "media" && !MEDIA_API_PATHS.includes(path)) return NextResponse.json({ error: "This action is not available to the Media Department." }, { status: 403 });
-  if (path.startsWith("/api/media/") && session.role !== "media" && !privileged.includes(session.role)) return NextResponse.json({ error: "Not authorised." }, { status: 403 });
+ const path=request.nextUrl.pathname;
+ if(PUBLIC_PATHS.includes(path)||path.startsWith("/api/admin/login")||path.startsWith("/api/admin/bootstrap"))return NextResponse.next();
+ if(path==="/members"||path.startsWith("/members/")||path.startsWith("/api/members/")){
+  const member=await readMemberSession(request.cookies.get(memberCookieName)?.value);
+  if(!member){if(path.startsWith("/api/"))return NextResponse.json({error:"Sign in required."},{status:401});return NextResponse.redirect(new URL("/members/login",request.url));}
   return NextResponse.next();
+ }
+ const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
+ if(!session){if(path.startsWith("/api/"))return NextResponse.json({error:"Authentication required"},{status:401});const url=new URL(path.startsWith("/media")?"/media/login":"/admin/login",request.url);url.searchParams.set("next",path);return NextResponse.redirect(url);}
+ const pastorArea=path==="/pastor"||path.startsWith("/pastor/")||path.startsWith("/api/pastor/");
+ if(pastorArea&&!["pastor","super_admin"].includes(session.role)){if(path.startsWith("/api/"))return NextResponse.json({error:"Not authorised."},{status:403});return NextResponse.redirect(new URL(session.role==="media"?"/media":"/admin",request.url));}
+ const mediaPage=path==="/media"||path.startsWith("/media/"),adminPage=path==="/admin"||path.startsWith("/admin/"),adminApi=path.startsWith("/api/admin/");
+ if(mediaPage&&session.role!=="media"&&!privileged.includes(session.role)&&session.role!=="pastor")return NextResponse.redirect(new URL("/admin",request.url));
+ if(adminPage&&session.role==="media")return NextResponse.redirect(new URL("/media",request.url));
+ if(adminApi&&session.role==="media"&&!MEDIA_API_PATHS.includes(path))return NextResponse.json({error:"This action is not available to the Media Department."},{status:403});
+ if(path.startsWith("/api/media/")&&session.role!=="media"&&!privileged.includes(session.role))return NextResponse.json({error:"Not authorised."},{status:403});
+ return NextResponse.next();
 }
-
-export const config = { matcher: ["/admin/:path*", "/api/admin/:path*", "/media/:path*", "/api/media/:path*", "/pastor/:path*", "/api/pastor/:path*"] };
+export const config={matcher:["/admin/:path*","/api/admin/:path*","/media/:path*","/api/media/:path*","/pastor/:path*","/api/pastor/:path*","/members/:path*","/api/members/:path*"]};
