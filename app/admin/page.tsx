@@ -37,7 +37,7 @@ const quickLinks=[
  {name:"Pastor reports",detail:"Review submitted reports",icon:ClipboardCheck,href:"/admin/pastor-reports"},
  {name:"Podcast studio",detail:"Manage podcast episodes",icon:Headphones,href:"/admin/podcast"},
  {name:"Website settings",detail:"Church website configuration",icon:Settings,href:"/admin/settings"},
- {name:"Create staff account",detail:"Super Admin account management",icon:UserRoundCog,href:"/admin/users"}
+ {name:"Create staff account",detail:"Staff account management",icon:UserRoundCog,href:"/admin/users"}
 ];
 
 export default function Admin(){
