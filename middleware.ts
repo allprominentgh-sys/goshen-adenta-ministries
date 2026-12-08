@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/auth";
 
 const PUBLIC_PATHS = ["/admin/login", "/admin/setup", "/media/login", "/api/admin/first-login"];
-const MEDIA_API_PATHS = ["/api/admin/gallery", "/api/admin/scripture", "/api/media/livestream"];
+const MEDIA_API_PATHS = ["/api/admin/podcast", "/api/admin/gallery", "/api/admin/scripture", "/api/media/livestream"];
 const privileged = ["super_admin", "administrator"];
 
 export async function middleware(request: NextRequest) {
