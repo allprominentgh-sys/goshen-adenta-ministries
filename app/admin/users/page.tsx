@@ -47,7 +47,7 @@ export default function MediaAccountPage() {
         </Link>
         <section style={{ background: "#fffdfa", border: "1px solid #e7ddd7", borderRadius: 10, padding: "clamp(22px,5vw,40px)" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", color: "#94744f", fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
-            <ShieldCheck size={18} /> SUPER ADMIN ONLY
+            <ShieldCheck size={18} /> ADMIN ACCESS
           </div>
           <h1 style={{ fontFamily: "Georgia,serif", fontSize: 40, fontWeight: 500 }}>Create media account</h1>
           <p style={{ color: "#766e75", fontSize: 14, lineHeight: 1.7 }}>
