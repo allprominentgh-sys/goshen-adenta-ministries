@@ -6,7 +6,8 @@ import "./pastor.css";
 type Report = { id: string; title: string; report_type: string; status: string; created_at: string };
 const labels: Record<string,string> = { members_total:"Registered members", active_members:"Members", visitors:"Visitors / new members", active_ministries:"Active ministries", ministry_assignments:"Ministry assignments", events_total:"Events recorded", published_events:"Published events", announcements_total:"Announcements", published_announcements:"Published announcements", sermons_total:"Sermons recorded", published_sermons:"Published sermons", active_services:"Active service schedules", giving_entries:"Giving records", giving_this_month:"Giving this month (GH₵)", giving_this_year:"Giving this year (GH₵)", gallery_photos:"Gallery photos", programme_banners:"Programme banners" };
 const groups = [{title:"People & ministries",keys:["members_total","active_members","visitors","active_ministries","ministry_assignments"]},{title:"Church programmes",keys:["events_total","published_events","announcements_total","published_announcements","sermons_total","published_sermons","active_services"]},{title:"Stewardship & media",keys:["giving_entries","giving_this_month","giving_this_year","gallery_photos","programme_banners"]}];
-export default function PastorPortal() {\n async function signOut(){await fetch("/api/admin/logout",{method:"POST"});window.location.href="/admin/login";}
+export default function PastorPortal() {
+ async function signOut(){await fetch("/api/admin/logout",{method:"POST"});window.location.href="/admin/login";}
  const [metrics,setMetrics]=useState<Record<string,number|string>>({});
  const [submissions,setSubmissions]=useState<Report[]>([]);
  const [loading,setLoading]=useState(true);
