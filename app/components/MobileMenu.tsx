@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
 
 const links = [
+  ["Join as a Member", "/members/login"],
   ["Our Church", "#about"],
   ["Church Services", "#services"],
   ["Live Stream", "#live"],
