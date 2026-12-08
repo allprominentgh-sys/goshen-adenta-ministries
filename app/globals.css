@@ -101,3 +101,5 @@
 .mediaRemoveLink,.adminForm .mediaAddLink{justify-self:start;background:#f0e8ed;color:#56364f;border:1px solid #dfd0da;padding:10px 12px;font-size:11px;cursor:pointer}
 .adminForm .mediaAddLink{background:#56364f;color:white}
 @media(max-width:650px){.mediaPlatformGrid{grid-template-columns:1fr}.mediaOtherPlatformRow{grid-template-columns:1fr}.mediaOtherPlatformRow button{justify-self:start}}
+
+.livePlatformLinks{margin-top:22px}.livePlatformLinks>b,.memberLiveLinks>b{display:block;color:#63475d;font-size:11px;letter-spacing:.5px;margin-bottom:9px}.livePlatformLinks>div{display:flex;flex-wrap:wrap;gap:9px}.livePlatformLinks a,.memberLiveLinks a{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9cbd4;padding:9px 12px;color:#684b62;text-decoration:none;font-size:11px;font-weight:700;background:#fff}.memberLiveLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.memberLiveLinks>b{width:100%}
