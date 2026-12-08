@@ -5,11 +5,11 @@ import { readAdminSession } from "@/lib/auth";
 export const runtime = "nodejs";
 async function authorised(request: NextRequest) {
   const session = await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
-  return session?.role === "super_admin" ? session : null;
+  return session && ["super_admin", "administrator"].includes(session.role) ? session : null;
 }
 export async function GET(request: NextRequest) {
   const session = await authorised(request);
-  if (!session) return NextResponse.json({ error: "Super Admin access required." }, { status: 403 });
+  if (!session) return NextResponse.json({ error: "Admin access required." }, { status: 403 });
   try {
     const sql = getDb();
     const rows = await sql`SELECT r.id, r.title, r.report_type, r.period_start, r.period_end, r.findings, r.recommendations, r.status, r.created_at, r.reviewed_at, u.full_name AS submitted_by_name, u.email AS submitted_by_email FROM pastor_audit_submissions r JOIN admin_users u ON u.id = r.submitted_by ORDER BY r.created_at DESC LIMIT 100`;
