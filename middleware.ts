@@ -19,6 +19,8 @@ export async function middleware(request: NextRequest) {
  const mediaPage=path==="/media"||path.startsWith("/media/"),adminPage=path==="/admin"||path.startsWith("/admin/"),adminApi=path.startsWith("/api/admin/");
  if(mediaPage&&session.role!=="media"&&!privileged.includes(session.role)&&session.role!=="pastor")return NextResponse.redirect(new URL("/admin",request.url));
  if(adminPage&&session.role==="media")return NextResponse.redirect(new URL("/media",request.url));
+ if(adminPage&&session.role==="pastor")return NextResponse.redirect(new URL("/pastor",request.url));
+ if(adminApi&&session.role==="pastor")return NextResponse.json({error:"Pastor accounts cannot access administration APIs."},{status:403});
  if(adminApi&&session.role==="media"&&!MEDIA_API_PATHS.includes(path))return NextResponse.json({error:"This action is not available to the Media Department."},{status:403});
  if(path.startsWith("/api/media/")&&session.role!=="media"&&!privileged.includes(session.role))return NextResponse.json({error:"Not authorised."},{status:403});
  return NextResponse.next();
