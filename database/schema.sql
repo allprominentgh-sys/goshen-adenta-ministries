@@ -16,7 +16,7 @@ CREATE TABLE announcements (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title
 
 CREATE TABLE giving_records (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), member_id UUID REFERENCES members(id) ON DELETE SET NULL, giving_type VARCHAR(40) NOT NULL CHECK (giving_type IN ('tithe','offering','donation','pledge','other')), amount NUMERIC(12,2) NOT NULL CHECK (amount > 0), currency CHAR(3) NOT NULL DEFAULT 'GHS', payment_method VARCHAR(40), reference_code VARCHAR(120), received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), notes TEXT, recorded_by UUID REFERENCES admin_users(id) ON DELETE SET NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 
-CREATE TABLE livestream_settings (id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1), youtube_channel_url TEXT, youtube_channel_id VARCHAR(120), live_video_id VARCHAR(120), is_live BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE livestream_settings (id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1), youtube_channel_url TEXT, youtube_channel_id VARCHAR(120), live_video_id VARCHAR(120), is_live BOOLEAN NOT NULL DEFAULT FALSE, facebook_live_url TEXT, tiktok_live_url TEXT, twitch_channel_url TEXT, other_platform_links JSONB NOT NULL DEFAULT '[]'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 
 INSERT INTO livestream_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
