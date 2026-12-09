@@ -32,6 +32,7 @@ const quickLinks=[
  {name:"Church overview",detail:"Administration dashboard",icon:LayoutDashboard,href:"/admin"},
  {name:"Members",detail:"Member directory",icon:Users,href:"/admin/members"},
  {name:"Events & services",detail:"Calendar and programmes",icon:CalendarDays,href:"/admin/events"},
+ {name:"Weekly service schedules",detail:"Manage recurring worship times",icon:CalendarDays,href:"/admin/services"},
  {name:"Ministries & teams",detail:"Departments and volunteers",icon:HeartHandshake,href:"/admin/ministries"},
  {name:"Announcements",detail:"Church communications",icon:BookOpen,href:"/admin/announcements"},
  {name:"Pastor reports",detail:"Review submitted reports",icon:ClipboardCheck,href:"/admin/pastor-reports"},
