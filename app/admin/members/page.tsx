@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Search, Users, RefreshCw, ShieldCheck } from "lucide-react";
-import "./admin.css";
 
 type Member = {
   id: string; member_number: string | null; first_name: string; last_name: string;
