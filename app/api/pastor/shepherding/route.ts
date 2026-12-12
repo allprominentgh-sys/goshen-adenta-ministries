@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { readAdminSession } from "@/lib/auth";
 export const runtime = "nodejs";
 async function authorize(request:NextRequest){const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);if(!session)return {response:NextResponse.json({error:"Authentication required."},{status:401})};if(session.role!=="pastor")return {response:NextResponse.json({error:"This area is reserved for the Head Pastor account."},{status:403})};return {session};}
-export async function GET(request:NextRequest){const auth=await authorize(request);if(auth.response)return auth.response;try{const sql=getDb();const [ministries,scriptures,messages]=await Promise.all([
+export async function GET(request:NextRequest){const auth=await authorize(request);if("response" in auth)return auth.response;try{const sql=getDb();const [ministries,scriptures,messages]=await Promise.all([
 sql`SELECT m.id,m.name,concat_ws(' ',mb.first_name,mb.last_name) AS leader_name FROM ministries m LEFT JOIN members mb ON mb.id=m.leader_member_id WHERE m.is_active=true ORDER BY m.name`,
 sql`SELECT id,reference,translation,scripture_text,reflection,is_public,created_at FROM pastor_scripture_posts ORDER BY created_at DESC LIMIT 8`,
 sql`SELECT pm.id,pm.subject,pm.body,m.name AS ministry_name,pm.created_at FROM pastoral_department_messages pm LEFT JOIN ministries m ON m.id=pm.ministry_id ORDER BY pm.created_at DESC LIMIT 8`
