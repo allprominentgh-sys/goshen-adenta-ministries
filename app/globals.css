@@ -105,3 +105,139 @@
 @media(max-width:650px){.mediaPlatformGrid{grid-template-columns:1fr}.mediaOtherPlatformRow{grid-template-columns:1fr}.mediaOtherPlatformRow button{justify-self:start}}
 
 .livePlatformLinks{margin-top:22px}.livePlatformLinks>b,.memberLiveLinks>b{display:block;color:#63475d;font-size:11px;letter-spacing:.5px;margin-bottom:9px}.livePlatformLinks>div{display:flex;flex-wrap:wrap;gap:9px}.livePlatformLinks a,.memberLiveLinks a{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9cbd4;padding:9px 12px;color:#684b62;text-decoration:none;font-size:11px;font-weight:700;background:#fff}.memberLiveLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.memberLiveLinks>b{width:100%}
+
+
+/* Readability and warmer, more human typography pass */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+:root{
+ --ink:#2f2930;--muted:#625963;--plum:#56364f;--plum2:#76536d;
+ --cream:#f8f5f1;--surface:#fffdfa;--line:#e7dfe3;
+}
+html{font-size:16px;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{font-family:'Manrope','DM Sans',sans-serif;font-size:16px;line-height:1.65;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+p{line-height:1.75}
+a,button,input,select,textarea{font:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #b18ca7;outline-offset:3px}
+h1,h2,h3,h4{line-height:1.18;text-wrap:balance}
+small{font-size:.82rem}
+.topbar{font-size:11px;letter-spacing:1.3px}
+.topbarLinks a{font-size:11px;letter-spacing:1.1px}
+.header nav a{font-size:14px;font-weight:600}
+.give,.btn{font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:2px}
+.heroContent>p{font-size:17px;line-height:1.8}
+.heroVerse{font-size:15px;line-height:1.6}
+.heroVerse b{font-size:11px}
+.welcomeText p,.liveCopy p{font-size:16px;line-height:1.85}
+.textLink{font-size:14px}
+.sectionHead>p{font-size:14px;line-height:1.8}
+.serviceCards small{font-size:11px}
+.serviceCards h3{font-size:25px}
+.serviceCards p{font-size:14px;line-height:1.75}
+.serviceCards article>b{font-size:12px}
+.eventInfo h3{font-size:23px}
+.eventInfo p{font-size:12px}
+.visitText p{font-size:15px;line-height:1.85}
+.visitDetails small{font-size:11px}
+.visitDetails b{font-size:20px}
+footer{font-size:12px}
+.programHeading>p{font-size:14px}
+.bannerContent>span{font-size:11px}
+.bannerContent p{font-size:14px;line-height:1.75}
+.bannerContent a{font-size:13px}
+.galleryItem figcaption{font-size:13px}
+.adminShell{font-size:15px}
+.sideLabel{font-size:11px}
+.sideActive,.sideLink{font-size:14px;min-height:46px}
+.sideFoot{font-size:12px}
+.adminTop{font-size:13px}
+.adminWelcome h1{font-size:clamp(38px,4vw,54px)}
+.adminWelcome p{font-size:15px;line-height:1.8}
+.adminPill{font-size:11px}
+.adminNotice{font-size:14px;line-height:1.8}
+.adminQuickCard b{font-size:14px}
+.adminQuickCard small{font-size:12px}
+.adminGroupHead>p{font-size:14px;line-height:1.75}
+.moduleCard h3{font-size:22px}
+.moduleCard p{font-size:14px;line-height:1.65}
+.moduleReady,.modulePlannedLabel{font-size:10px}
+.pastorShell{font-family:'Manrope','DM Sans',sans-serif;font-size:16px;line-height:1.65}
+.pastorTop{font-size:14px}
+.pastorTop>a:first-child{font-size:14px}
+.pastorTop span,.pastorLogout{font-size:13px}
+.pastorEyebrow{font-size:12px;letter-spacing:.14em}
+.pastorHero{border-radius:18px;padding:clamp(28px,5vw,52px)}
+.pastorHero h1{font-size:clamp(34px,5vw,54px);line-height:1.12}
+.pastorHero p{font-size:16px;line-height:1.8}
+.pastorReadOnly{font-size:11px}
+.pastorSection h2{font-size:27px}
+.pastorMetric{border-radius:14px;padding:22px}
+.pastorMetric span{font-size:14px}
+.pastorMetric strong{font-size:32px}
+.pastorForm{border-radius:16px;padding:clamp(18px,3vw,28px);gap:18px}
+.pastorForm label{font-size:14px;line-height:1.5}
+.pastorForm input,.pastorForm select,.pastorForm textarea{font:15px 'Manrope',sans-serif;min-height:48px;padding:12px 14px;border-radius:9px}
+.pastorForm textarea{min-height:130px}
+.pastorForm button{font:700 14px 'Manrope',sans-serif;min-height:48px;padding:13px 21px;border-radius:9px}
+.pastorMuted,.pastorLoading{font-size:14px}
+.pastorReports{border-radius:14px;padding:0 20px}
+.pastorReports article{padding:20px 0}
+.pastorReports small{font-size:12px}
+.pastorStatus{font-size:12px}
+.pastorMessage{font-size:15px;line-height:1.7}
+.pastorTabs button{font-size:14px;padding:12px 18px}
+.pastorMinistryGrid article,.pastorFeed article{padding:21px;border-radius:14px}
+.pastorMinistryGrid strong{font-size:16px}
+.pastorMinistryGrid small,.pastorFeed article small{font-size:13px;line-height:1.7}
+.pastorFeed article p{font-size:15px;line-height:1.8}
+.pastorFeedMeta{font-size:11px}
+.adminForm{gap:16px;padding:clamp(18px,3vw,28px)}
+.adminForm label{font-size:14px;line-height:1.5}
+.adminForm input,.adminForm textarea{font:15px 'Manrope',sans-serif;padding:13px 14px;min-height:48px;border-radius:7px}
+.adminForm textarea{min-height:125px}
+.adminForm button{font:700 14px 'Manrope',sans-serif;min-height:48px;padding:13px 20px;border-radius:7px}
+.mediaAuthForm label{font-size:14px}
+.mediaAuthForm input{font:15px 'Manrope',sans-serif;height:52px}
+.mediaAuthSubmit{font:700 14px 'Manrope',sans-serif;height:52px}
+.mediaAuthIntro{font-size:15px;line-height:1.8}
+.memberAuthCard h1{font-size:clamp(38px,8vw,50px)}
+.memberAuthCard>p{font-size:15px;line-height:1.8}
+.memberAuthCard label{font-size:13px}
+.memberAuthCard input,.memberAuthCard select{font:15px 'Manrope',sans-serif;height:50px}
+.memberAuthCard form button{font:700 14px 'Manrope',sans-serif;height:50px}
+.memberDashHero>p{font-size:15px;line-height:1.8}
+.memberDashQuick a{font-size:13px}
+.memberCardTitle{font-size:11px;letter-spacing:1.5px}
+.scriptureCard h2,.donationCard h2{font-size:30px}
+.scriptureCard p,.donationCard p{font-size:15px;line-height:1.8}
+.memberEpisode b,.memberEvent b,.memberNotice b{font-size:20px}
+.memberEpisode small,.memberEvent small,.memberNotice small{font-size:12px}
+.memberEvent p,.memberNotice p{font-size:14px;line-height:1.7}
+.memberPrayerForm label{font-size:13px}
+.memberPrayerForm input:not([type=checkbox]),.memberPrayerForm select,.memberPrayerForm textarea{font:14px 'Manrope',sans-serif;min-height:48px}
+.memberPrayerForm button{font-size:13px;min-height:46px}
+@media(max-width:650px){
+ body{font-size:15px}
+ .topbar{font-size:10px}
+ .topbarLinks a{font-size:10px}
+ .header nav a{font-size:14px}
+ .heroContent>p{font-size:16px}
+ .welcomeText p,.liveCopy p{font-size:15px}
+ .sectionHead>p,.serviceCards p,.visitText p{font-size:14px}
+ .eventInfo h3{font-size:20px}
+ .eventInfo p{font-size:11px}
+ .pastorShell{padding-left:16px;padding-right:16px}
+ .pastorTop{height:68px}
+ .pastorHero{padding:28px 22px}
+ .pastorHero p{font-size:15px}
+ .pastorSection h2{font-size:24px}
+ .pastorMetric span{font-size:13px}
+ .pastorMetric strong{font-size:29px}
+ .pastorReports article{align-items:flex-start}
+ .pastorFeed article p{font-size:14px}
+ .adminWelcome h1{font-size:39px}
+ .adminWelcome p,.moduleCard p{font-size:14px}
+ .memberDashHero>p{font-size:14px}
+ .memberDashQuick a{font-size:12px}
+}
