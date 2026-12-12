@@ -4,11 +4,11 @@ import {randomBytes,createHash} from "crypto";
 import {getDb} from "@/lib/db";
 import {readAdminSession} from "@/lib/auth";
 export const runtime="nodejs";
-const ADMIN_ROLES=["super_admin","administrator"];
+const ACCOUNT_SETUP_ROLES=["super_admin"];
 export async function POST(request:NextRequest){
  try{
   const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
-  if(!session||!ADMIN_ROLES.includes(session.role))return NextResponse.json({error:"Administrative access is required to create staff accounts."},{status:403});
+  if(!session||!ACCOUNT_SETUP_ROLES.includes(session.role))return NextResponse.json({error:"Only Super Admin can assist with first-time account creation."},{status:403});
   const body=await request.json();const name=String(body.name||"").trim();const email=String(body.email||"").trim().toLowerCase();
   if(name.length<2||name.length>120||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:"Enter a valid name and email."},{status:400});
   const db=getDb();const exists=await db`SELECT id FROM admin_users WHERE lower(email)=${email} LIMIT 1`;
