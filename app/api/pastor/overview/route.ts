@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const session = await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
   if (!session) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
-  if (!["pastor", "super_admin"].includes(session.role)) return NextResponse.json({ error: "Not authorised." }, { status: 403 });
+  if (session.role !== "pastor") return NextResponse.json({ error: "Not authorised." }, { status: 403 });
   try {
     const sql = getDb();
     const rows = await sql`
