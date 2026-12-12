@@ -29,8 +29,8 @@ export async function middleware(request: NextRequest) {
  if(isSuper&&path.startsWith("/api/")&&!["GET","HEAD","OPTIONS"].includes(method)&&path!=="/api/admin/users"){
   return NextResponse.json({error:"Super Admin has read-only website oversight permissions. Operational changes belong to the relevant administrator or department."},{status:403});
  }
- if(adminApi&&!privileged.includes(session.role))return NextResponse.json({error:"Administrative access is required."},{status:403});
  if(adminApi&&session.role==="media"&&!MEDIA_API_PATHS.includes(path))return NextResponse.json({error:"This action is not available to the Media Department."},{status:403});
+ if(adminApi&&!privileged.includes(session.role)&&!(session.role==="media"&&MEDIA_API_PATHS.includes(path)))return NextResponse.json({error:"Administrative access is required."},{status:403});
  if(path.startsWith("/api/media/")&&session.role!=="media"&&!privileged.includes(session.role))return NextResponse.json({error:"Not authorised."},{status:403});
  return NextResponse.next();
 }
