@@ -15,7 +15,7 @@ export async function middleware(request: NextRequest) {
  const session=await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
  if(!session){
   if(path.startsWith("/api/"))return NextResponse.json({error:"Authentication required"},{status:401});
-  const loginPath=path.startsWith("/pastor")?" /pastor/login".trim():path.startsWith("/media")?"/media/login":"/admin/login";
+  const loginPath=path.startsWith("/pastor")?"/pastor/login":path.startsWith("/media")?"/media/login":"/admin/login";
   const url=new URL(loginPath,request.url);url.searchParams.set("next",path);return NextResponse.redirect(url);
  }
  const isSuper=session.role==="super_admin";
