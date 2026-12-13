@@ -3,7 +3,17 @@ ALTER TABLE members ADD COLUMN IF NOT EXISTS password_hash TEXT;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS approval_status VARCHAR(20) NOT NULL DEFAULT 'approved';
 ALTER TABLE members ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
-ALTER TABLE members ADD CONSTRAINT members_approval_status_check CHECK (approval_status IN ('pending','approved','rejected'));
+DO $
+BEGIN
+ IF NOT EXISTS (
+  SELECT 1 FROM pg_constraint
+  WHERE conname = 'members_approval_status_check'
+    AND conrelid = 'members'::regclass
+ ) THEN
+  ALTER TABLE members ADD CONSTRAINT members_approval_status_check
+   CHECK (approval_status IN ('pending','approved','rejected'));
+ END IF;
+END $;
 CREATE UNIQUE INDEX IF NOT EXISTS members_email_unique_lower_idx ON members (lower(email)) WHERE email IS NOT NULL AND email <> '';
 CREATE UNIQUE INDEX IF NOT EXISTS members_phone_unique_idx ON members (phone) WHERE phone IS NOT NULL AND phone <> '';
 CREATE TABLE IF NOT EXISTS member_testimonies (
