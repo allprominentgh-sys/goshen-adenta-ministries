@@ -79,7 +79,7 @@ export default function FinancialReportsPage() {
 
       <section style={{ ...card, background: "#f0e8ee", marginBottom: 16 }}>
         <b>How to read this report</b>
-        <p style={{ margin: "6px 0 0", color: "#685565", lineHeight: 1.55 }}>Income comes from the Finance register, including Giving entries posted there. Expenditure and payroll are shown by workflow status. The operating balance is recorded income less expenditure and payroll marked Paid; it is not a bank balance, cash reconciliation or audited financial statement.</p>
+        <p style={{ margin: "6px 0 0", color: "#685565", lineHeight: 1.55 }}>Income comes from the Finance register, including Giving entries posted there. Requested, approved and rejected expenditure is grouped by expense date; draft and approved payroll is grouped by pay period. Paid expenditure and payroll are grouped by their actual payment dates. The operating balance is recorded income less payments made in the selected period; it is not a bank balance, cash reconciliation or audited financial statement.</p>
       </section>
 
       <section style={{ ...card, display: "flex", gap: 12, alignItems: "end", flexWrap: "wrap", marginBottom: 16 }}>
@@ -107,7 +107,7 @@ export default function FinancialReportsPage() {
         </section>
 
         <section style={card}>
-          <h2 style={{ marginTop: 0 }}>Monthly breakdown</h2>
+          <h2 style={{ marginTop: 0 }}>Monthly breakdown (paid costs by payment date)</h2>
           <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead><tr>{["Month","Income","Paid expenditure","Paid payroll","Balance"].map(x=><th key={x} style={{ padding: 10, borderBottom: "1px solid #e7dcdf" }}>{x}</th>)}</tr></thead>
             <tbody>{report.monthly.map(row=><tr key={row.month}>{[row.month,money(row.income),money(row.paid_expenditure),money(row.paid_payroll),money(Number(row.income)-Number(row.paid_expenditure)-Number(row.paid_payroll))].map((v,i)=><td key={i} style={{ padding: 10, borderBottom: "1px solid #f0e8ee" }}>{v}</td>)}</tr>)}</tbody>
