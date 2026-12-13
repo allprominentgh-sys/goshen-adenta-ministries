@@ -28,14 +28,16 @@ export async function POST(request: NextRequest) {
     if (kind === "prayer") {
       const message = typeof body.request === "string" ? body.request.trim() : "";
       if (message.length < 5 || message.length > 5000) return NextResponse.json({ error: "Prayer request must be between 5 and 5,000 characters." }, { status: 400 });
-      await sql`INSERT INTO member_prayer_requests (member_id, request, is_confidential) VALUES (${member.sub}, ${message}, true)`;
+      const saved = await sql`INSERT INTO member_prayer_requests (member_id, request, is_confidential) VALUES (${member.sub}, ${message}, true) RETURNING id`;
+      try { await sql`INSERT INTO pastoral_notifications (notification_type, submission_id, message) VALUES ('prayer', ${saved[0].id}, 'A member submitted a confidential prayer request.')`; } catch (notifyError) { console.error("Pastoral notification insert failed", notifyError); }
       return NextResponse.json({ message: "Your confidential prayer request has been sent to the pastoral team." });
     }
     if (kind === "testimony") {
       const title = typeof body.title === "string" ? body.title.trim() : "";
       const message = typeof body.body === "string" ? body.body.trim() : "";
       if (title.length < 3 || title.length > 180 || message.length < 10 || message.length > 8000) return NextResponse.json({ error: "Enter a title (3–180 characters) and testimony (10–8,000 characters)." }, { status: 400 });
-      await sql`INSERT INTO member_testimonies (member_id, title, body, is_public, review_status) VALUES (${member.sub}, ${title}, ${message}, false, 'pending')`;
+      const saved = await sql`INSERT INTO member_testimonies (member_id, title, body, is_public, review_status) VALUES (${member.sub}, ${title}, ${message}, false, 'pending') RETURNING id`;
+      try { await sql`INSERT INTO pastoral_notifications (notification_type, submission_id, message) VALUES ('testimony', ${saved[0].id}, 'A member submitted a testimony for pastoral review.')`; } catch (notifyError) { console.error("Pastoral notification insert failed", notifyError); }
       return NextResponse.json({ message: "Your testimony has been submitted privately for pastoral review." });
     }
     return NextResponse.json({ error: "Unknown submission type." }, { status: 400 });
