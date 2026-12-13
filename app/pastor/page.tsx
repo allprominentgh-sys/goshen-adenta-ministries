@@ -10,7 +10,8 @@ const groups = [{title:"People & ministries",keys:["members_total","active_membe
 export default function PastorPortal() {
  async function signOut(){await fetch("/api/admin/logout",{method:"POST"});window.location.href="/admin/login";}
  const [metrics,setMetrics]=useState<Record<string,number|string>>({});
- const [submissions,setSubmissions]=useState<Report[]>([]);\n const [adminReports,setAdminReports]=useState<AdminReport[]>([]);
+ const [submissions,setSubmissions]=useState<Report[]>([]);
+ const [adminReports,setAdminReports]=useState<AdminReport[]>([]);
  const [loading,setLoading]=useState(true);
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
