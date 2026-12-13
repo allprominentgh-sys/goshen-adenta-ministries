@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Church, LogOut, Headphones, Megaphone, CalendarDays } from "lucide-react";
+import { Church, LogOut, Headphones, Megaphone, CalendarDays, Bell, CheckCheck } from "lucide-react";
 
 type Data = { member: { name: string }; episodes: any[]; announcements: any[]; events: any[] };
 export default function MemberHome() {
@@ -9,6 +9,8 @@ export default function MemberHome() {
   const [careMessage, setCareMessage] = useState("");
   const [careBusy, setCareBusy] = useState(false);
   const [myCare, setMyCare] = useState<{prayers:any[];testimonies:any[]}>({prayers:[],testimonies:[]});
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unread, setUnread] = useState(0);
   useEffect(() => {
     fetch("/api/member/me", { cache: "no-store" }).then(async r => {
       const d = await r.json();
@@ -16,6 +18,19 @@ export default function MemberHome() {
       setData(d);
     }).catch(e => setError(e.message));
   }, []);
+  async function loadNotifications() {
+    const r = await fetch("/api/member/notifications", { cache: "no-store" });
+    if (r.ok) { const d = await r.json(); setNotifications(d.notifications || []); setUnread(d.unread || 0); }
+  }
+  useEffect(() => {
+    loadNotifications().catch(() => {});
+    const timer = window.setInterval(() => loadNotifications().catch(() => {}), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+  async function markNotificationRead(id?: string) {
+    const r = await fetch("/api/member/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(id ? { id } : { all: true }) });
+    if (r.ok) await loadNotifications();
+  }
   async function loadMyCare() { const r = await fetch("/api/member/care", { cache: "no-store" }); if (r.ok) { const d = await r.json(); setMyCare({ prayers: d.prayers || [], testimonies: d.testimonies || [] }); } }
   useEffect(() => { loadMyCare().catch(() => {}); }, []);
   async function submitCare(e: React.FormEvent<HTMLFormElement>, kind: "prayer" | "testimony") {
@@ -34,6 +49,7 @@ export default function MemberHome() {
     {!data && !error && <p className="loading">Loading your member portal…</p>}
     {data && <>
       <section className="welcome"><span>MEMBER PORTAL</span><h1>Welcome, {data.member.name}.</h1><p>Stay connected with church life, messages and the Goshen community.</p></section>
+      <section className="section notifications"><div className="notificationHeading"><h2><Bell size={19}/> Notifications {unread > 0 && <span className="unreadCount">{unread}</span>}</h2>{unread > 0 && <button onClick={() => markNotificationRead()}><CheckCheck size={15}/> Mark all read</button>}</div>{notifications.length ? notifications.map(n => <article className={"notification " + (n.read_at ? "read" : "unread")} key={n.id}><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString("en-GB")}</small></div>{!n.read_at && <button onClick={() => markNotificationRead(n.id)}>Mark read</button>}</article>) : <p className="empty">You’ll see programme announcements, new podcast alerts and live radio notices here.</p>}</section>
       <section className="tiles">
         <article><Headphones/><b>Podcasts</b><small>Listen to church messages and conversations.</small></article>
         <article><Megaphone/><b>Church updates</b><small>Read announcements and notices.</small></article>
@@ -56,7 +72,8 @@ export default function MemberHome() {
       .welcome{padding:45px 0 30px}.welcome span{font-size:10px;letter-spacing:2px;font-weight:800;color:#456fba}.welcome h1{font:500 clamp(32px,5vw,48px) Georgia,serif;margin:12px 0}.welcome p,.item p,.episode p{color:#667794;line-height:1.6}
       .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.tiles article,.section{background:white;border:1px solid #dbe5f3;padding:19px}.tiles article{display:grid;gap:9px}.tiles svg{color:#456fba}.tiles small,.empty,.loading,.note{font-size:12px;color:#71819c;line-height:1.5}
       .section{margin-top:18px}.section h2{font:500 23px Georgia,serif;margin:0 0 14px}.section form{display:grid;gap:10px;margin-top:12px}.section textarea,.section input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dbe5f3;border-radius:6px;font:inherit;color:#203f78;background:#fff}.section textarea{min-height:110px;resize:vertical}.section form button{justify-self:start;background:#203f78;color:white;border:0;border-radius:5px;padding:11px 16px;cursor:pointer}.section form button:disabled{opacity:.6}.item,.episode{padding:15px 0;border-top:1px solid #edf1f7}.item h3,.episode h3{margin:0 0 7px;font-size:15px}.item p,.episode p{font-size:13px;margin:5px 0}.item small{font-size:11px;color:#71819c}.episode audio{width:100%;max-width:450px}.episode a{display:block;color:#315a9e;font-size:12px;margin-top:8px}
-      @media(max-width:650px){.tiles{grid-template-columns:1fr}.memberHome{padding:0 16px}}
+      .notificationHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}.notificationHeading h2{display:flex;align-items:center;gap:8px}.notificationHeading button,.notification button{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dbe5f3;color:#203f78;border-radius:5px;padding:8px 10px;cursor:pointer;font-size:11px}.notification{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf1f7}.notification.unread{border-left:3px solid #456fba;padding-left:10px}.notification p{font-size:12px;color:#667794;margin:5px 0}.notification small{font-size:10px;color:#71819c}.unreadCount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#56364f;color:#fff;font:700 11px Arial}
+      @media(max-width:650px){.tiles{grid-template-columns:1fr}.memberHome{padding:0 16px}.notification{align-items:flex-start}.notificationHeading{align-items:flex-start}}
     `}</style>
   </main>;
 }
