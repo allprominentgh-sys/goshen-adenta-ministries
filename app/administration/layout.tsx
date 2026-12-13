@@ -1,2 +1,6 @@
 import "../admin/admin.css";
-export default function AdministrationLayout({ children }: { children: React.ReactNode }) { return children; }
+import "../admin/auth.css";
+
+export default function AdministrationLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}
