@@ -59,7 +59,7 @@ const groups = [
           "Salary records, allowances, deductions, payslips and payroll history.",
         icon: ClipboardList,
         href: "/admin/payroll",
-        ready: false,
+        ready: true,
       },
     ],
   },
