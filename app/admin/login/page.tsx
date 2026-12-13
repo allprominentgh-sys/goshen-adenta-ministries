@@ -28,8 +28,7 @@ function destinationForRole(role: string, requestedNext: string | null) {
 
   if (role === "administrator") {
     return requestedNext === "/administration" ||
-      requestedNext.startsWith("/administration/") ||
-      requestedNext.startsWith("/admin/")
+      requestedNext.startsWith("/administration/")
       ? requestedNext
       : fallback;
   }
