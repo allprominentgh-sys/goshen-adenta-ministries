@@ -15,7 +15,13 @@ export default function MemberHome() {
       setData(d);
     }).catch(e => setError(e.message));
   }, []);
-  async function submitCare(e: React.FormEvent<HTMLFormElement>, kind: "prayer" | "testimony") {\n    e.preventDefault(); setCareBusy(true); setCareMessage("");\n    const form = e.currentTarget; const values = new FormData(form);\n    const payload = kind === "prayer" ? { kind, request: values.get("request") } : { kind, title: values.get("title"), body: values.get("body") };\n    try { const r = await fetch("/api/member/care", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Submission failed."); setCareMessage(d.message); form.reset(); } catch (e) { setCareMessage(e instanceof Error ? e.message : "Submission failed."); } finally { setCareBusy(false); }\n  }\n  async function signOut() {
+  async function submitCare(e: React.FormEvent<HTMLFormElement>, kind: "prayer" | "testimony") {
+    e.preventDefault(); setCareBusy(true); setCareMessage("");
+    const form = e.currentTarget; const values = new FormData(form);
+    const payload = kind === "prayer" ? { kind, request: values.get("request") } : { kind, title: values.get("title"), body: values.get("body") };
+    try { const r = await fetch("/api/member/care", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Submission failed."); setCareMessage(d.message); form.reset(); } catch (e) { setCareMessage(e instanceof Error ? e.message : "Submission failed."); } finally { setCareBusy(false); }
+  }
+  async function signOut() {
     await fetch("/api/member/logout", { method: "POST" });
     window.location.replace("/member/login");
   }
@@ -33,7 +39,9 @@ export default function MemberHome() {
       <section className="section"><h2>Latest church updates</h2>{data.announcements.length ? data.announcements.map(a => <article className="item" key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>) : <p className="empty">No new announcements at the moment.</p>}</section>
       <section className="section"><h2>Upcoming events</h2>{data.events.length ? data.events.map(e => <article className="item" key={e.id}><h3>{e.title}</h3><p>{new Date(e.starts_at).toLocaleString()} {e.venue || ""}</p>{e.description && <p>{e.description}</p>}</article>) : <p className="empty">No upcoming events have been published.</p>}</section>
       <section className="section"><h2>Latest podcasts</h2>{data.episodes.length ? data.episodes.map(e => <article className="episode" key={e.id}><h3>{e.title}</h3><p>{e.speaker || "Goshen Adenta Ministries"}</p>{e.description && <p>{e.description}</p>}{e.audio_url && <audio controls preload="none" src={e.audio_url}/ >}{e.external_url && <a href={e.external_url} target="_blank" rel="noreferrer">Listen to episode</a>}</article>) : <p className="empty">No podcasts have been published yet.</p>}</section>
-      <section className="section"><h2>Prayer request</h2><p className="empty">Send a confidential request directly to the pastoral team. Other members cannot see it.</p><form onSubmit={e => submitCare(e, "prayer")}><textarea name="request" required minLength={5} maxLength={5000} placeholder="Write your prayer request…" /><button disabled={careBusy}>Send confidential prayer request</button></form></section>\n      <section className="section"><h2>Share a testimony</h2><p className="empty">Your testimony is private and requires pastoral review. It will not be published automatically.</p><form onSubmit={e => submitCare(e, "testimony")}><input name="title" required minLength={3} maxLength={180} placeholder="Testimony title" /><textarea name="body" required minLength={10} maxLength={8000} placeholder="Share your testimony…" /><button disabled={careBusy}>Submit testimony privately</button></form></section>\n      {careMessage && <p className="note" role="status">{careMessage}</p>}
+      <section className="section"><h2>Prayer request</h2><p className="empty">Send a confidential request directly to the pastoral team. Other members cannot see it.</p><form onSubmit={e => submitCare(e, "prayer")}><textarea name="request" required minLength={5} maxLength={5000} placeholder="Write your prayer request…" /><button disabled={careBusy}>Send confidential prayer request</button></form></section>
+      <section className="section"><h2>Share a testimony</h2><p className="empty">Your testimony is private and requires pastoral review. It will not be published automatically.</p><form onSubmit={e => submitCare(e, "testimony")}><input name="title" required minLength={3} maxLength={180} placeholder="Testimony title" /><textarea name="body" required minLength={10} maxLength={8000} placeholder="Share your testimony…" /><button disabled={careBusy}>Submit testimony privately</button></form></section>
+      {careMessage && <p className="note" role="status">{careMessage}</p>}
     </>}
     <style jsx>{`
       .memberHome{min-height:100vh;background:#f2f6fc;color:#203f78;padding:0 max(18px,calc((100vw - 1120px)/2))}
