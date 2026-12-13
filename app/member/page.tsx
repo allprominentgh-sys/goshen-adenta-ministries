@@ -7,7 +7,7 @@ export default function MemberHome() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [careMessage, setCareMessage] = useState("");
-  const [careBusy, setCareBusy] = useState(false);
+  const [careBusy, setCareBusy] = useState(false);\n  const [myCare, setMyCare] = useState<{prayers:any[];testimonies:any[]}>({prayers:[],testimonies:[]});
   useEffect(() => {
     fetch("/api/member/me", { cache: "no-store" }).then(async r => {
       const d = await r.json();
@@ -15,11 +15,11 @@ export default function MemberHome() {
       setData(d);
     }).catch(e => setError(e.message));
   }, []);
-  async function submitCare(e: React.FormEvent<HTMLFormElement>, kind: "prayer" | "testimony") {
+  async function loadMyCare() { const r = await fetch("/api/member/care", { cache: "no-store" }); if (r.ok) { const d = await r.json(); setMyCare({ prayers: d.prayers || [], testimonies: d.testimonies || [] }); } }\n  useEffect(() => { loadMyCare().catch(() => {}); }, []);\n  async function submitCare(e: React.FormEvent<HTMLFormElement>, kind: "prayer" | "testimony") {
     e.preventDefault(); setCareBusy(true); setCareMessage("");
     const form = e.currentTarget; const values = new FormData(form);
     const payload = kind === "prayer" ? { kind, request: values.get("request") } : { kind, title: values.get("title"), body: values.get("body") };
-    try { const r = await fetch("/api/member/care", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Submission failed."); setCareMessage(d.message); form.reset(); } catch (e) { setCareMessage(e instanceof Error ? e.message : "Submission failed."); } finally { setCareBusy(false); }
+    try { const r = await fetch("/api/member/care", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Submission failed."); setCareMessage(d.message); form.reset(); await loadMyCare(); } catch (e) { setCareMessage(e instanceof Error ? e.message : "Submission failed."); } finally { setCareBusy(false); }
   }
   async function signOut() {
     await fetch("/api/member/logout", { method: "POST" });
@@ -41,7 +41,7 @@ export default function MemberHome() {
       <section className="section"><h2>Latest podcasts</h2>{data.episodes.length ? data.episodes.map(e => <article className="episode" key={e.id}><h3>{e.title}</h3><p>{e.speaker || "Goshen Adenta Ministries"}</p>{e.description && <p>{e.description}</p>}{e.audio_url && <audio controls preload="none" src={e.audio_url}/ >}{e.external_url && <a href={e.external_url} target="_blank" rel="noreferrer">Listen to episode</a>}</article>) : <p className="empty">No podcasts have been published yet.</p>}</section>
       <section className="section"><h2>Prayer request</h2><p className="empty">Send a confidential request directly to the pastoral team. Other members cannot see it.</p><form onSubmit={e => submitCare(e, "prayer")}><textarea name="request" required minLength={5} maxLength={5000} placeholder="Write your prayer request…" /><button disabled={careBusy}>Send confidential prayer request</button></form></section>
       <section className="section"><h2>Share a testimony</h2><p className="empty">Your testimony is private and requires pastoral review. It will not be published automatically.</p><form onSubmit={e => submitCare(e, "testimony")}><input name="title" required minLength={3} maxLength={180} placeholder="Testimony title" /><textarea name="body" required minLength={10} maxLength={8000} placeholder="Share your testimony…" /><button disabled={careBusy}>Submit testimony privately</button></form></section>
-      {careMessage && <p className="note" role="status">{careMessage}</p>}
+      {careMessage && <p className="note" role="status">{careMessage}</p>}\n      <section className="section"><h2>My prayer requests</h2>{myCare.prayers.length ? myCare.prayers.map(p => <article className="item" key={p.id}><p>{p.request}</p><small>Status: {p.status} · {new Date(p.created_at).toLocaleString("en-GB")}</small></article>) : <p className="empty">You have not submitted a prayer request yet.</p>}</section>\n      <section className="section"><h2>My testimonies</h2>{myCare.testimonies.length ? myCare.testimonies.map(t => <article className="item" key={t.id}><h3>{t.title}</h3><p>{t.body}</p><small>Review: {t.review_status} · {new Date(t.created_at).toLocaleString("en-GB")}</small></article>) : <p className="empty">You have not submitted a testimony yet.</p>}</section>
     </>}
     <style jsx>{`
       .memberHome{min-height:100vh;background:#f2f6fc;color:#203f78;padding:0 max(18px,calc((100vw - 1120px)/2))}
@@ -50,7 +50,7 @@ export default function MemberHome() {
       header button{display:flex;align-items:center;gap:7px;background:white;border:1px solid #dbe5f3;color:#203f78;padding:10px 13px;cursor:pointer}
       .welcome{padding:45px 0 30px}.welcome span{font-size:10px;letter-spacing:2px;font-weight:800;color:#456fba}.welcome h1{font:500 clamp(32px,5vw,48px) Georgia,serif;margin:12px 0}.welcome p,.item p,.episode p{color:#667794;line-height:1.6}
       .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.tiles article,.section{background:white;border:1px solid #dbe5f3;padding:19px}.tiles article{display:grid;gap:9px}.tiles svg{color:#456fba}.tiles small,.empty,.loading,.note{font-size:12px;color:#71819c;line-height:1.5}
-      .section{margin-top:18px}.section h2{font:500 23px Georgia,serif;margin:0 0 14px}.section form{display:grid;gap:10px;margin-top:12px}.section textarea,.section input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dbe5f3;border-radius:6px;font:inherit;color:#203f78;background:#fff}.section textarea{min-height:110px;resize:vertical}.section form button{justify-self:start;background:#203f78;color:white;border:0;border-radius:5px;padding:11px 16px;cursor:pointer}.section form button:disabled{opacity:.6}.item,.episode{padding:15px 0;border-top:1px solid #edf1f7}.item h3,.episode h3{margin:0 0 7px;font-size:15px}.item p,.episode p{font-size:13px;margin:5px 0}.episode audio{width:100%;max-width:450px}.episode a{display:block;color:#315a9e;font-size:12px;margin-top:8px}
+      .section{margin-top:18px}.section h2{font:500 23px Georgia,serif;margin:0 0 14px}.section form{display:grid;gap:10px;margin-top:12px}.section textarea,.section input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dbe5f3;border-radius:6px;font:inherit;color:#203f78;background:#fff}.section textarea{min-height:110px;resize:vertical}.section form button{justify-self:start;background:#203f78;color:white;border:0;border-radius:5px;padding:11px 16px;cursor:pointer}.section form button:disabled{opacity:.6}.item,.episode{padding:15px 0;border-top:1px solid #edf1f7}.item h3,.episode h3{margin:0 0 7px;font-size:15px}.item p,.episode p{font-size:13px;margin:5px 0}.item small{font-size:11px;color:#71819c}.episode audio{width:100%;max-width:450px}.episode a{display:block;color:#315a9e;font-size:12px;margin-top:8px}
       @media(max-width:650px){.tiles{grid-template-columns:1fr}.memberHome{padding:0 16px}}
     `}</style>
   </main>;
