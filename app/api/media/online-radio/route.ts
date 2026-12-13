@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       const station = String(body.station_name || "").trim();
       const stream = httpsUrl(body.stream_url);
       if (!station || station.length > 140 || (body.stream_url && !stream)) return NextResponse.json({ error: "Enter a station name and a valid HTTPS stream URL." }, { status: 400 });
-      const rows = await sql`INSERT INTO media_radio_settings (id,station_name,stream_url,tagline,is_on_air,updated_at) VALUES (1,${station},${stream},${String(body.tagline || "").trim() || null},${Boolean(body.is_on_air)},NOW()) ON CONFLICT (id) DO UPDATE SET station_name=EXCLUDED.station_name,stream_url=EXCLUDED.stream_url,tagline=EXCLUDED.tagline,is_on_air=EXCLUDED.is_on_air,updated_at=NOW() RETURNING station_name,stream_url,tagline,is_on_air`;
+      const rows = await sql`INSERT INTO media_radio_settings (id,station_name,stream_url,tagline,is_on_air,updated_at) VALUES (1,${station},${stream},${String(body.tagline || "").trim() || null},${Boolean(body.is_on_air)},NOW()) ON CONFLICT (id) DO UPDATE SET station_name=EXCLUDED.station_name,stream_url=EXCLUDED.stream_url,tagline=EXCLUDED.tagline,is_on_air=EXCLUDED.is_on_air,updated_at=CASE WHEN media_radio_settings.is_on_air IS DISTINCT FROM EXCLUDED.is_on_air THEN NOW() ELSE media_radio_settings.updated_at END RETURNING station_name,stream_url,tagline,is_on_air`;
       return NextResponse.json({ ok: true, settings: rows[0] });
     }
     if (body.type === "programme") {
