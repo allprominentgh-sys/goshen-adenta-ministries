@@ -239,7 +239,7 @@ export default function ChurchAdministrationDashboard() {
         })}
 
         <div className="sideFoot">
-          Goshen Adenta Ministries
+          Goshen Ministries, Adenta Branch
           <br />
           Church administration & operations
         </div>
