@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const recommendations = String(body.recommendations || "").trim();
     const periodStart = body.period_start ? String(body.period_start) : "";
     const periodEnd = body.period_end ? String(body.period_end) : "";
-    const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+    const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
     const allowed = ["general","finance","membership","ministries","events","operations","governance","communications"];
     if (!title || title.length > 180 || !summary || summary.length > 12000 || findings.length > 12000 || recommendations.length > 12000 || !allowed.includes(reportType) || (periodStart && !validDate(periodStart)) || (periodEnd && !validDate(periodEnd)) || (periodStart && periodEnd && periodStart > periodEnd)) return NextResponse.json({ error: "Enter a title and summary, and check the report category and field lengths." }, { status: 400 });
     const sql = await database();
