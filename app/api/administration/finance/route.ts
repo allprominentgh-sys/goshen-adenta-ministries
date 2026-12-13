@@ -38,7 +38,7 @@ export async function POST(req:NextRequest){
    return NextResponse.json({ok:true,id:rows[0].id,source:"giving"});
   }
   const date=String(b.entry_date||""),category=String(b.category||""),amount=Number(b.amount),method=String(b.payment_method||""),reference=String(b.reference||"").trim(),description=String(b.description||"").trim();
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!["tithe","offering","donation","fundraising","other"].includes(category)||!Number.isFinite(amount)||amount<=0||amount>999999999999||!["cash","mobile_money","bank_transfer","cheque","other"].includes(method)||reference.length>120||description.length>500)return NextResponse.json({error:"Check the date, income category, positive amount, payment method and field lengths."},{status:400});
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!["tithe","offering","donation","fundraising","other"].includes(category)||!Number.isFinite(amount)||amount<=0||amount>999999999999||!["cash","mobile_money","bank_transfer","cheque","other"].includes(method)||reference.length>120||description.length>500)return NextResponse.json({error:"Check the date, income category, positive amount, payment method and field lengths."},{status:400});
   const rows=await sql`INSERT INTO church_finance_income(entry_date,category,amount,payment_method,reference,description,recorded_by) VALUES(${date},${category},${amount.toFixed(2)},${method},${reference||null},${description||null},${s.sub}) RETURNING id`;
   return NextResponse.json({ok:true,id:rows[0]?.id,source:"manual"});
  }catch(e){console.error("Finance income save failed:",e);return NextResponse.json({error:"Unable to save income record."},{status:500});}
