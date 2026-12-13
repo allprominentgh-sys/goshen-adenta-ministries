@@ -1,4 +1,253 @@
-import { LayoutDashboard, CalendarDays, Users, Video, Settings, BookOpen, HeartHandshake, Church, ArrowUpRight, ShieldCheck, LogOut, Megaphone, Images, MonitorPlay, ClipboardCheck, Headphones } from "lucide-react";
+
+import {
+  ShieldCheck,
+  LayoutDashboard,
+  Users,
+  Radio,
+  Eye,
+  LockKeyhole,
+  ArrowUpRight,
+  LogOut,
+  Church,
+  Activity,
+  Settings,
+} from "lucide-react";
 import Link from "next/link";
-const modules=[{name:"Church overview",detail:"Attendance, activity and key updates",icon:LayoutDashboard,href:"/admin"},{name:"Members",detail:"Member directory and pastoral records",icon:Users,href:"/admin/members"},{name:"Events & services",detail:"Manage weekly services and programmes",icon:CalendarDays,href:"/admin/events"},{name:"Programme banners",detail:"Advertise programmes and conferences",icon:Megaphone,href:"/admin/programs"},{name:"Scripture projection",detail:"Display Bible passages during church services",icon:MonitorPlay,href:"/admin/scripture"},{name:"Church gallery",detail:"Publish church photos and memories",icon:Images,href:"/admin/gallery"},{name:"Livestream & media",detail:"YouTube links, live status and sermons",icon:Video,href:"/admin/media"},{name:"Ministries & teams",detail:"Departments, leaders and volunteers",icon:HeartHandshake,href:"/admin/ministries"},{name:"Announcements",detail:"Publish news and church notices",icon:BookOpen,href:"/admin/announcements"},{name:"Website settings",detail:"Church details, contact and appearance",icon:Settings,href:"/admin/settings"},{name:"Pastor audit reports",detail:"Review Head Pastor oversight submissions",icon:ClipboardCheck,href:"/admin/pastor-reports"},{name:"Podcast studio",detail:"Publish and manage church podcast episodes",icon:Headphones,href:"/admin/podcast"}];
-export default function Admin(){return <main className="adminShell"><aside className="adminSide"><Link className="brand" href="/"><span className="brandmark"><Church/></span><span><b>GOSHEN</b><small>ADMINISTRATION</small></span></Link><p className="sideLabel">WORKSPACE</p>{modules.map((m,i)=><Link className={i===0?"sideActive":"sideLink"} href={m.href} key={m.name}><m.icon size={17}/>{m.name}</Link>)}<div className="sideFoot">Goshen Adenta Ministries<br/>Secure administration portal</div></aside><section className="adminMain"><header className="adminTop"><span>Administration / Overview</span><div className="adminActions"><Link href="/">View public website ↗</Link><form action="/api/admin/logout" method="post"><button aria-label="Sign out" formAction="/api/admin/logout"><LogOut size={15}/> Sign out</button></form></div></header><div className="adminWelcome"><div><div className="eyebrow plum">CHURCH MANAGEMENT</div><h1>Welcome to your<br/><em>church workspace.</em></h1><p>Manage your church website, services, members and media from one place.</p></div><span className="adminPill"><ShieldCheck size={13}/> SECURE WORKSPACE</span></div><div className="adminNotice">Your administration workspace is protected by staff sign-in. Member and ministry records will be enabled in the next module.</div><div className="moduleGrid">{modules.map(m=><Link className="moduleCard" href={m.href} key={m.name}><span><m.icon size={21}/></span><h3>{m.name}</h3><p>{m.detail}</p><ArrowUpRight size={16} className="moduleArrow"/></Link>)}</div></section></main>}
+
+const oversight = [
+  {
+    title: "Church Administration",
+    description:
+      "Review church administration, finance, membership records, staff and operational activity.",
+    href: "/administration",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Media Department",
+    description:
+      "Review media operations, publishing activity, programme banners and livestream oversight.",
+    href: "/media",
+    icon: Radio,
+  },
+  {
+    title: "Staff Accounts",
+    description:
+      "Review staff accounts, access permissions and authorised account management.",
+    href: "/admin/users",
+    icon: Users,
+  },
+];
+
+const responsibilities = [
+  {
+    title: "Central oversight",
+    description:
+      "Maintain visibility across the church platform and its authorised departments.",
+    icon: Eye,
+  },
+  {
+    title: "Security and access control",
+    description:
+      "Monitor account access, role boundaries and application security.",
+    icon: LockKeyhole,
+  },
+  {
+    title: "Accountability",
+    description:
+      "Review departmental activity and ensure responsibilities remain properly assigned.",
+    icon: Activity,
+  },
+  {
+    title: "Platform supervision",
+    description:
+      "Oversee the overall church platform, system configuration and departmental access.",
+    icon: Settings,
+  },
+];
+
+export default function SuperAdminDashboard() {
+  return (
+    <main className="adminShell">
+      <aside className="adminSide">
+        <Link className="brand" href="/">
+          <span className="brandmark">
+            <Church />
+          </span>
+
+          <span>
+            <b>GOSHEN</b>
+            <small>SUPER ADMIN</small>
+          </span>
+        </Link>
+
+        <p className="sideLabel">CENTRAL MANAGEMENT</p>
+
+        <Link className="sideActive" href="/admin">
+          <ShieldCheck size={17} />
+          Super Admin overview
+        </Link>
+
+        <Link className="sideLink" href="/administration">
+          <LayoutDashboard size={17} />
+          Church Administration
+        </Link>
+
+        <Link className="sideLink" href="/media">
+          <Radio size={17} />
+          Media Department
+        </Link>
+
+        <Link className="sideLink" href="/admin/users">
+          <Users size={17} />
+          Staff accounts
+        </Link>
+
+        <div className="sideFoot">
+          Goshen Adenta Ministries
+          <br />
+          Central oversight and accountability
+        </div>
+      </aside>
+
+      <section className="adminMain">
+        <header className="adminTop">
+          <span>Super Admin / Central oversight</span>
+
+          <div className="adminActions">
+            <Link href="/">View public website ↗</Link>
+
+            <form action="/api/admin/logout" method="post">
+              <button type="submit">
+                <LogOut size={15} />
+                Sign out
+              </button>
+            </form>
+          </div>
+        </header>
+
+        <div className="adminWelcome">
+          <div>
+            <div className="eyebrow plum">CENTRAL OVERSIGHT</div>
+
+            <h1>
+              Super Admin
+              <br />
+              <em>control centre.</em>
+            </h1>
+
+            <p>
+              Central supervision of Goshen Adenta Ministries' digital
+              platform. Monitor departments, review access and maintain
+              accountability without taking over their daily responsibilities.
+            </p>
+          </div>
+
+          <span className="adminPill">
+            <ShieldCheck size={13} />
+            SUPER ADMIN
+          </span>
+        </div>
+
+        <div className="adminNotice">
+          <b>Role boundary:</b> Super Admin is responsible for central
+          supervision, system security, staff access and accountability.
+          Church Administration, Media and the Pastor retain responsibility
+          for their respective daily operations.
+        </div>
+
+        <section className="adminResponsibility">
+          <div className="adminGroupHead">
+            <div>
+              <div className="eyebrow plum">DEPARTMENT ACCESS</div>
+              <h2>Department workspaces</h2>
+            </div>
+
+            <p>
+              Access the appropriate workspace for oversight and authorised
+              management.
+            </p>
+          </div>
+
+          <div className="moduleGrid">
+            {oversight.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  className="moduleCard"
+                  href={item.href}
+                  key={item.href}
+                >
+                  <span>
+                    <Icon size={21} />
+                  </span>
+
+                  <h3>{item.title}</h3>
+
+                  <p>{item.description}</p>
+
+                  <small className="moduleReady">OPEN WORKSPACE</small>
+
+                  <ArrowUpRight
+                    size={16}
+                    className="moduleArrow"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="adminResponsibility">
+          <div className="adminGroupHead">
+            <div>
+              <div className="eyebrow plum">SUPER ADMIN RESPONSIBILITIES</div>
+              <h2>Security and accountability</h2>
+            </div>
+          </div>
+
+          <div className="moduleGrid">
+            {responsibilities.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <article className="moduleCard" key={item.title}>
+                  <span>
+                    <Icon size={21} />
+                  </span>
+
+                  <h3>{item.title}</h3>
+
+                  <p>{item.description}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="adminResponsibility">
+          <div className="adminGroupHead">
+            <div>
+              <div className="eyebrow plum">PERMISSION POLICY</div>
+              <h2>Role separation</h2>
+            </div>
+          </div>
+
+          <div className="adminNotice">
+            <LockKeyhole size={16} />
+
+            Super Admin access does not automatically grant permission to
+            perform every departmental operation. Server-side role and
+            permission checks must enforce the boundaries for each action.
+          </div>
+
+          <p className="sideFoot">
+            <Eye size={15} />
+            All access remains subject to the permissions enforced by the
+            application.
+          </p>
+        </section>
+      </section>
+    </main>
+  );
+}
