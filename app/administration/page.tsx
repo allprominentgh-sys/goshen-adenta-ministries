@@ -61,6 +61,14 @@ const groups = [
         href: "/administration/payroll",
         ready: true,
       },
+      {
+        name: "Church financial reports",
+        detail:
+          "Consolidated income, expenditure, payroll and monthly financial summaries.",
+        icon: FileText,
+        href: "/administration/financial-reports",
+        ready: true,
+      },
     ],
   },
   {
@@ -186,6 +194,7 @@ const quickLinks = [
   { name: "Attendance", detail: "Service and ministry attendance", icon: ClipboardCheck, href: "/administration/attendance" },
   { name: "Giving records", detail: "Tithes, offerings and donations", icon: Wallet, href: "/administration/giving" },
   { name: "Finance management", detail: "Church income records", icon: FileText, href: "/administration/finance" },
+  { name: "Financial reports", detail: "Consolidated church financial summary", icon: FileText, href: "/administration/financial-reports" },
   { name: "Expenditure", detail: "Church expenditure records", icon: ClipboardList, href: "/administration/expenditure" },
   { name: "Payroll", detail: "Staff payroll records", icon: ClipboardList, href: "/administration/payroll" },
   { name: "Worker records", detail: "Staff and volunteer records", icon: UserRoundCog, href: "/administration/hr" },
