@@ -86,8 +86,8 @@ export default function AdminLogin() {
         <Link className="authBrand" href="/">
           <span><Church /></span>
           <b>
-            GOSHEN
-            <small>ADENTA MINISTRIES</small>
+            GOSHEN MINISTRIES
+            <small>ADENTA BRANCH</small>
           </b>
         </Link>
 
