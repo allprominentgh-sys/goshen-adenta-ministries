@@ -79,7 +79,7 @@ export default function MemberHome() {
     window.location.replace("/member/login");
   }
   return <main className="memberHome">
-    <header><a href="/member" className="brand"><Church /><span><b>GOSHEN</b><small>MEMBER COMMUNITY</small></span></a><button onClick={signOut}><LogOut size={16}/> Sign out</button></header>
+    <header><a href="/member" className="brand"><Church /><span><b>GOSHEN MINISTRIES</b><small>ADENTA BRANCH · MEMBER COMMUNITY</small></span></a><button onClick={signOut}><LogOut size={16}/> Sign out</button></header>
     {error && <p className="error">{error}</p>}
     {!data && !error && <p className="loading">Loading your member portal…</p>}
     {data && <>
@@ -92,7 +92,7 @@ export default function MemberHome() {
       </section>
       <section className="section"><h2>Latest church updates</h2>{data.announcements.length ? data.announcements.map(a => <article className="item" key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>) : <p className="empty">No new announcements at the moment.</p>}</section>
       <section className="section"><h2>Upcoming events</h2>{data.events.length ? data.events.map(e => <article className="item" key={e.id}><h3>{e.title}</h3><p>{new Date(e.starts_at).toLocaleString()} {e.venue || ""}</p>{e.description && <p>{e.description}</p>}</article>) : <p className="empty">No upcoming events have been published.</p>}</section>
-      <section className="section"><h2>Latest podcasts</h2>{data.episodes.length ? data.episodes.map(e => <article className="episode" key={e.id}><h3>{e.title}</h3><p>{e.speaker || "Goshen Adenta Ministries"}</p>{e.description && <p>{e.description}</p>}{e.audio_url && <audio controls preload="none" src={e.audio_url}/ >}{e.external_url && <a href={e.external_url} target="_blank" rel="noreferrer">Listen to episode</a>}</article>) : <p className="empty">No podcasts have been published yet.</p>}</section>
+      <section className="section"><h2>Latest podcasts</h2>{data.episodes.length ? data.episodes.map(e => <article className="episode" key={e.id}><h3>{e.title}</h3><p>{e.speaker || "Goshen Ministries, Adenta Branch"}</p>{e.description && <p>{e.description}</p>}{e.audio_url && <audio controls preload="none" src={e.audio_url}/ >}{e.external_url && <a href={e.external_url} target="_blank" rel="noreferrer">Listen to episode</a>}</article>) : <p className="empty">No podcasts have been published yet.</p>}</section>
       <section className="section"><h2>Prayer request</h2><p className="empty">Send a confidential request directly to the pastoral team. Other members cannot see it.</p><form onSubmit={e => submitCare(e, "prayer")}><textarea name="request" required minLength={5} maxLength={5000} placeholder="Write your prayer request…" /><button disabled={careBusy}>Send confidential prayer request</button></form></section>
       <section className="section"><h2>Share a testimony</h2><p className="empty">Your testimony is private and requires pastoral review. It will not be published automatically.</p><form onSubmit={e => submitCare(e, "testimony")}><input name="title" required minLength={3} maxLength={180} placeholder="Testimony title" /><textarea name="body" required minLength={10} maxLength={8000} placeholder="Share your testimony…" /><button disabled={careBusy}>Submit testimony privately</button></form></section>
       {careMessage && <p className="note" role="status">{careMessage}</p>}
