@@ -80,14 +80,14 @@ export async function GET(req: NextRequest) {
           COALESCE(SUM(amount) FILTER (WHERE status='requested'),0)::numeric(14,2) AS requested,
           COALESCE(SUM(amount) FILTER (WHERE status='approved'),0)::numeric(14,2) AS approved,
           COALESCE(SUM(amount) FILTER (WHERE status='rejected'),0)::numeric(14,2) AS rejected,
-          COALESCE(SUM(amount) FILTER (WHERE status='paid'),0)::numeric(14,2) AS paid,
+          COALESCE(SUM(amount) FILTER (WHERE status='paid' AND payment_date BETWEEN ${start}::date AND ${end}::date),0)::numeric(14,2) AS paid,
           COUNT(*)::int AS count
           FROM church_expenditure_records WHERE expense_date BETWEEN ${start}::date AND ${end}::date`,
       sql`SELECT
           COALESCE(SUM(net_pay),0)::numeric(14,2) AS net_total,
           COALESCE(SUM(net_pay) FILTER (WHERE status='draft'),0)::numeric(14,2) AS draft,
           COALESCE(SUM(net_pay) FILTER (WHERE status='approved'),0)::numeric(14,2) AS approved,
-          COALESCE(SUM(net_pay) FILTER (WHERE status='paid'),0)::numeric(14,2) AS paid,
+          COALESCE(SUM(net_pay) FILTER (WHERE status='paid' AND payment_date BETWEEN ${start}::date AND ${end}::date),0)::numeric(14,2) AS paid,
           COALESCE(SUM(gross_pay),0)::numeric(14,2) AS gross_total,
           COUNT(*)::int AS count
           FROM church_payroll_records WHERE pay_period BETWEEN date_trunc('month', ${start}::date)::date AND date_trunc('month', ${end}::date)::date`,
@@ -97,11 +97,11 @@ export async function GET(req: NextRequest) {
           SELECT date_trunc('month',entry_date) AS month, SUM(amount) AS amount
           FROM church_finance_income WHERE entry_date BETWEEN ${start}::date AND ${end}::date GROUP BY 1
         ), expense AS (
-          SELECT date_trunc('month',expense_date) AS month, SUM(amount) FILTER (WHERE status='paid') AS amount
-          FROM church_expenditure_records WHERE expense_date BETWEEN ${start}::date AND ${end}::date GROUP BY 1
+          SELECT date_trunc('month',payment_date) AS month, SUM(amount) AS amount
+          FROM church_expenditure_records WHERE status='paid' AND payment_date BETWEEN ${start}::date AND ${end}::date GROUP BY 1
         ), wages AS (
-          SELECT date_trunc('month',pay_period) AS month, SUM(net_pay) FILTER (WHERE status='paid') AS amount
-          FROM church_payroll_records WHERE pay_period BETWEEN date_trunc('month', ${start}::date)::date AND date_trunc('month', ${end}::date)::date GROUP BY 1
+          SELECT date_trunc('month',payment_date) AS month, SUM(net_pay) AS amount
+          FROM church_payroll_records WHERE status='paid' AND payment_date BETWEEN ${start}::date AND ${end}::date GROUP BY 1
         )
         SELECT to_char(months.month,'YYYY-MM') AS month,
           COALESCE(income.amount,0)::numeric(14,2) AS income,
