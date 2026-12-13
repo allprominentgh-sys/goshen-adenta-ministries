@@ -82,7 +82,7 @@ const groups = [
           "Coordinate church services, ministry bookings, weddings, funerals and conferences.",
         icon: CalendarDays,
         href: "/admin/events",
-        ready: false,
+        ready: true,
       },
       {
         name: "Vendor & contract management",
@@ -131,11 +131,11 @@ const groups = [
         ready: true,
       },
       {
-        name: "Membership records",
+        name: "Member registrations",
         detail:
-          "Member directory, registration, membership status, baptism and marriage records.",
+          "Review, approve or reject new Member Portal account registrations.",
         icon: Users,
-        href: "/admin/members",
+        href: "/administration/member-registrations",
         ready: false,
       },
       {
@@ -189,6 +189,7 @@ const quickLinks = [
   { name: "Expenditure", detail: "Church expenditure records", icon: ClipboardList, href: "/administration/expenditure" },
   { name: "Payroll", detail: "Staff payroll records", icon: ClipboardList, href: "/administration/payroll" },
   { name: "Worker records", detail: "Staff and volunteer records", icon: UserRoundCog, href: "/administration/hr" },
+  { name: "Member registrations", detail: "Approve new member portal accounts", icon: Users, href: "/administration/member-registrations" },
   { name: "Facilities", detail: "Building maintenance", icon: Wrench, href: "/administration/facilities" },
   { name: "Vendors & contracts", detail: "Supplier and quotation records", icon: Handshake, href: "/administration/vendors" },
   { name: "Compliance & risk", detail: "Compliance and safety register", icon: ShieldCheck, href: "/administration/compliance" },
