@@ -9,7 +9,7 @@ const links = [
   ["Church Events", "#events"],
   ["Church Program", "#programs"],
   ["Church Gallery", "#gallery"],
-  ["Contact & Visit", "#contact"],
+  ["Contact & Visit", "#contact"],\n  ["Join Us", "/member/login?mode=register"],
 ];
 
 export default function MobileMenu() {
