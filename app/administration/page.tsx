@@ -74,7 +74,7 @@ const groups = [
           "Repairs, cleaning, utilities, property security and maintenance schedules.",
         icon: Wrench,
         href: "/admin/facilities",
-        ready: false,
+        ready: true,
       },
       {
         name: "Calendar, events & room bookings",
