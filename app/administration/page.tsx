@@ -128,7 +128,7 @@ const groups = [
           "Record attendance for church services, meetings, workers and ministry activities.",
         icon: ClipboardCheck,
         href: "/admin/attendance",
-        ready: false,
+        ready: true,
       },
       {
         name: "Membership records",
