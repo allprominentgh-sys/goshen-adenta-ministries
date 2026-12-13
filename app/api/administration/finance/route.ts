@@ -9,13 +9,13 @@ async function database(){const sql=getDb();await sql`CREATE TABLE IF NOT EXISTS
  category VARCHAR(30) NOT NULL CHECK(category IN ('tithe','offering','donation','fundraising','other')),
  amount NUMERIC(14,2) NOT NULL CHECK(amount>0),
  payment_method VARCHAR(30) NOT NULL CHECK(payment_method IN ('cash','mobile_money','bank_transfer','cheque','other')),
- giving_record_id BIGINT REFERENCES church_giving_records(id) ON DELETE RESTRICT,
+ giving_record_id BIGINT,
  reference VARCHAR(120),
  description VARCHAR(500),
  recorded_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 )`;
- await sql`ALTER TABLE church_finance_income ADD COLUMN IF NOT EXISTS giving_record_id BIGINT REFERENCES church_giving_records(id) ON DELETE RESTRICT`;
+ await sql`ALTER TABLE church_finance_income ADD COLUMN IF NOT EXISTS giving_record_id BIGINT`;
  await sql`CREATE UNIQUE INDEX IF NOT EXISTS church_finance_income_giving_record_unique ON church_finance_income(giving_record_id) WHERE giving_record_id IS NOT NULL`;
  return sql;}
 export async function GET(req:NextRequest){const s=await sessionFor(req);if(!s)return NextResponse.json({error:"Church Administrator or Super Admin access required."},{status:403});try{const sql=await database();const entries=await sql`SELECT id,entry_date,category,amount,payment_method,reference,description,giving_record_id,created_at FROM church_finance_income ORDER BY entry_date DESC,created_at DESC LIMIT 1000`;const totals=await sql`SELECT COALESCE(SUM(amount),0)::numeric(14,2) AS total_income,COALESCE(SUM(amount) FILTER(WHERE entry_date>=date_trunc('month',CURRENT_DATE)),0)::numeric(14,2) AS month_income,COUNT(*)::int AS entry_count FROM church_finance_income`;return NextResponse.json({entries,summary:totals[0]},{headers:{"Cache-Control":"no-store"}});}catch(e){console.error("Finance records load failed:",e);return NextResponse.json({error:"Unable to load finance records."},{status:500});}}
