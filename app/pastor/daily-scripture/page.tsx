@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Plus, Save, Trash2, RefreshCw } from "lucide-react";
-import "./pastor.css";
+import "../pastor.css";
 
 type Entry = {
   id:number; scripture_date:string; title:string; reference:string; translation:string;
