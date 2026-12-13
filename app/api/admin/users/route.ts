@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const role = String(body.role || "");
-    if (name.length < 2 || name.length > 160 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !STAFF_ROLES.includes(role as typeof STAFF_ROLES[number])) {
+    if (name.length < 2 || name.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !STAFF_ROLES.includes(role as typeof STAFF_ROLES[number])) {
       return NextResponse.json({ error: "Enter a valid name, email and staff role." }, { status: 400 });
     }
     const db = getDb();
