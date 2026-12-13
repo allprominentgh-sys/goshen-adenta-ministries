@@ -6,13 +6,14 @@ export const runtime = "nodejs";
 
 /**
  * Legacy gallery endpoint retained for older Media UI integrations.
- * Gallery publishing belongs exclusively to Media Department staff.
+ * Gallery publishing is a Media Department responsibility; Super Admin
+ * retains oversight access. Church Administrators are not permitted.
  */
 export async function POST(req: NextRequest) {
   const session = await readAdminSession(req.cookies.get(adminCookieName)?.value);
-  if (!session || session.role !== "media") {
+  if (!session || !["media", "super_admin"].includes(session.role)) {
     return NextResponse.json(
-      { error: "Only Media Department staff can publish gallery photographs." },
+      { error: "Media Department or Super Admin access required to publish gallery photographs." },
       { status: 403 }
     );
   }
