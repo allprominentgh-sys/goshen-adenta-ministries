@@ -6,6 +6,10 @@ const PUBLIC_PATHS = [
   "/admin/setup",
   "/administration/login",
   "/media/login",
+  "/member/login",
+  "/api/member/register",
+  "/api/member/login",
+  "/api/member/logout",
   "/api/admin/first-login",
 ];
 
@@ -27,6 +31,18 @@ export async function middleware(request: NextRequest) {
     path.startsWith("/api/admin/bootstrap") ||
     path.startsWith("/api/admin/bootstrap/")
   ) {
+    return NextResponse.next();
+  }
+
+  const memberArea = path === "/member" || path.startsWith("/member/") || path.startsWith("/api/member/");
+  if (memberArea) {
+    if (PUBLIC_PATHS.includes(path)) return NextResponse.next();
+    const { readMemberSession } = await import("@/lib/member-auth");
+    const memberSession = await readMemberSession(request.cookies.get("goshen_member_session")?.value);
+    if (!memberSession) {
+      if (path.startsWith("/api/")) return NextResponse.json({ error: "Member authentication required." }, { status: 401 });
+      return NextResponse.redirect(new URL("/member/login", request.url));
+    }
     return NextResponse.next();
   }
 
@@ -142,6 +158,8 @@ export const config = {
     "/media/:path*",
     "/api/media/:path*",
     "/pastor/:path*",
+    "/member/:path*",
+    "/api/member/:path*",
     "/api/pastor/:path*",
   ],
 };
