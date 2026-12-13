@@ -60,13 +60,7 @@ export async function middleware(request: NextRequest) {
       );
     }
 
-    const loginPath = path.startsWith("/media")
-      ? "/media/login"
-      : path.startsWith("/administration")
-        ? "/administration/login"
-        : "/admin/login";
-
-    const url = new URL(loginPath, request.url);
+    const url = new URL("/admin/login", request.url);
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
