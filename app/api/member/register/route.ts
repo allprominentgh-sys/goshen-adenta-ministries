@@ -19,8 +19,8 @@ export async function POST(req: NextRequest) {
     const existing = await sql`SELECT id FROM members WHERE ( ${email}::text IS NOT NULL AND lower(email)=${email} ) OR ( ${phone}::text IS NOT NULL AND phone=${phone} ) LIMIT 1`;
     if (existing.length) return NextResponse.json({ error: "An account with that email or phone number already exists. Please sign in or contact the church office." }, { status: 409 });
     const hash = await bcrypt.hash(password, 12);
-    await sql`INSERT INTO members (first_name,last_name,email,phone,password_hash,approval_status,membership_status) VALUES (${firstName},${lastName},${email},${phone},${hash},'pending','new_member')`;
-    return NextResponse.json({ ok: true, message: "Registration received. Your account is pending Church Administrator approval." }, { status: 201 });
+    await sql`INSERT INTO members (first_name,last_name,email,phone,password_hash,approval_status,membership_status) VALUES (${firstName},${lastName},${email},${phone},${hash},'approved','member')`;
+    return NextResponse.json({ ok: true, message: "Registration successful. Your member account is active. You can now sign in." }, { status: 201 });
   } catch (error) {
     console.error("Member registration:", error);
     return NextResponse.json({ error: "Registration is temporarily unavailable. Please try again." }, { status: 500 });
