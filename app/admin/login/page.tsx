@@ -114,46 +114,36 @@ export default function AdminLogin() {
 
         <p>Choose your authorised workspace, then sign in with your staff account.</p>
 
-        <div
-          role="group"
-          aria-label="Choose staff workspace"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: 6,
-            margin: "22px 0 26px",
-            padding: 5,
-            border: "1px solid #eadfe7",
-            background: "#faf7f9",
-          }}
-        >
-          {workspaceOptions.map((option) => {
-            const active = selectedRole === option.role;
-            return (
-              <button
-                key={option.role}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setSelectedRole(option.role);
-                  setError("");
-                }}
-                style={{
-                  minWidth: 0,
-                  padding: "12px 5px",
-                  border: active ? "1px solid #563b53" : "1px solid transparent",
-                  background: active ? "#563b53" : "transparent",
-                  color: active ? "#fff" : "#765f73",
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
+        <label className="workspaceSelectLabel" htmlFor="staff-workspace">
+          Workspace
+          <select
+            id="staff-workspace"
+            value={selectedRole}
+            onChange={(e) => {
+              setSelectedRole(e.target.value as StaffRole);
+              setError("");
+            }}
+            style={{
+              display: "block",
+              width: "100%",
+              marginTop: 9,
+              padding: "16px 18px",
+              border: "1px solid #eadfe7",
+              borderRadius: 0,
+              background: "#faf7f9",
+              color: "#563b53",
+              fontSize: 16,
+              fontWeight: 600,
+              outlineColor: "#8b6b85",
+            }}
+          >
+            {workspaceOptions.map((option) => (
+              <option key={option.role} value={option.role}>
                 {option.label}
-              </button>
-            );
-          })}
-        </div>
+              </option>
+            ))}
+          </select>
+        </label>
 
         <form onSubmit={submit}>
           <label>
