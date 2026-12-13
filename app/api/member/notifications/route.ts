@@ -23,6 +23,7 @@ async function ensureTable() {
     UNIQUE(member_id, source_key)
   )`;
   await sql`CREATE INDEX IF NOT EXISTS member_notifications_member_idx ON member_notifications(member_id, created_at DESC)`;
+  await sql`CREATE TABLE IF NOT EXISTS media_radio_settings (id INTEGER PRIMARY KEY, station_name TEXT NOT NULL DEFAULT 'Goshen Online Radio', stream_url TEXT, tagline TEXT, is_on_air BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   return sql;
 }
 
