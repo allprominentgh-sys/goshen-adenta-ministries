@@ -34,7 +34,7 @@ const groups = [
         detail:
           "Record giving, reconcile collections and maintain donor records.",
         icon: Wallet,
-        href: "/admin/giving",
+        href: "/administration/giving",
         ready: true,
       },
       {
@@ -42,7 +42,7 @@ const groups = [
         detail:
           "Expense requests, approval records, receipts, payments and expenditure reports.",
         icon: ClipboardList,
-        href: "/admin/expenditure",
+        href: "/administration/expenditure",
         ready: true,
       },
       {
@@ -50,7 +50,7 @@ const groups = [
         detail:
           "Record tithes, offerings, donations and other income with financial summaries.",
         icon: FileText,
-        href: "/admin/finance",
+        href: "/administration/finance",
         ready: true,
       },
       {
@@ -58,7 +58,7 @@ const groups = [
         detail:
           "Salary records, allowances, deductions, payslips and payroll history.",
         icon: ClipboardList,
-        href: "/admin/payroll",
+        href: "/administration/payroll",
         ready: true,
       },
     ],
@@ -73,7 +73,7 @@ const groups = [
         detail:
           "Repairs, cleaning, utilities, property security and maintenance schedules.",
         icon: Wrench,
-        href: "/admin/facilities",
+        href: "/administration/facilities",
         ready: true,
       },
       {
@@ -104,7 +104,7 @@ const groups = [
         detail:
           "Staff and volunteer profiles, roles, contact details, service records and leave.",
         icon: UserRoundCog,
-        href: "/admin/hr",
+        href: "/administration/hr",
         ready: true,
       },
       {
@@ -127,7 +127,7 @@ const groups = [
         detail:
           "Record attendance for church services, meetings, workers and ministry activities.",
         icon: ClipboardCheck,
-        href: "/admin/attendance",
+        href: "/administration/attendance",
         ready: true,
       },
       {
@@ -222,7 +222,7 @@ const quickLinks = [
     name: "Submit report to Head Pastor",
     detail: "Send administrative updates and recommendations",
     icon: ClipboardCheck,
-    href: "/admin/submit-report",
+    href: "/administration/submit-report",
   },
   {
     name: "Pastor reports",
