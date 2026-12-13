@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   "/api/member/login",
   "/api/member/logout",
   "/api/admin/first-login",
+  "/staff/first-login",
 ];
 
 const MEDIA_API_PATHS = [
