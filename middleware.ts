@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/auth";
+import { readMemberSession } from "@/lib/member-auth";
 
 const PUBLIC_PATHS = [
   "/admin/login",
@@ -37,7 +38,6 @@ export async function middleware(request: NextRequest) {
   const memberArea = path === "/member" || path.startsWith("/member/") || path.startsWith("/api/member/");
   if (memberArea) {
     if (PUBLIC_PATHS.includes(path)) return NextResponse.next();
-    const { readMemberSession } = await import("@/lib/member-auth");
     const memberSession = await readMemberSession(request.cookies.get("goshen_member_session")?.value);
     if (!memberSession) {
       if (path.startsWith("/api/")) return NextResponse.json({ error: "Member authentication required." }, { status: 401 });
