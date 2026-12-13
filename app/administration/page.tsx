@@ -82,7 +82,7 @@ const groups = [
           "Coordinate church services, ministry bookings, weddings, funerals and conferences.",
         icon: CalendarDays,
         href: "/admin/events",
-        ready: true,
+        ready: false,
       },
       {
         name: "Vendor & contract management",
@@ -136,7 +136,7 @@ const groups = [
           "Review, approve or reject new Member Portal account registrations.",
         icon: Users,
         href: "/administration/member-registrations",
-        ready: false,
+        ready: true,
       },
       {
         name: "Office communications & announcements",
