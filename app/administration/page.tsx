@@ -159,7 +159,7 @@ const groups = [
           "Track legal and regulatory obligations, insurance, safety policies and screening requirements.",
         icon: ShieldCheck,
         href: "/admin/compliance",
-        ready: false,
+        ready: true,
       },
       {
         name: "Board & trustee administration",
