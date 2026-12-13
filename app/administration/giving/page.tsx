@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
-type Giving={id:number;finance_entry_id:number|null;finance_entry_id?:number|null;giver_name:string;giver_type:string;contact:string|null;giving_date:string;giving_type:string;amount:string|number;payment_method:string;transaction_reference:string|null;service_or_campaign:string|null;notes:string|null};
+type Giving={id:number;finance_entry_id?:number|null;giver_name:string;giver_type:string;contact:string|null;giving_date:string;giving_type:string;amount:string|number;payment_method:string;transaction_reference:string|null;service_or_campaign:string|null;notes:string|null};
 type Summary={total_amount:string|number;month_amount:string|number;record_count:number};
 const card:React.CSSProperties={background:"#fff",border:"1px solid #e7dcdf",borderRadius:14,padding:20};
 const field:React.CSSProperties={width:"100%",boxSizing:"border-box",border:"1px solid #ded2d9",borderRadius:8,padding:11,font:"inherit",background:"#fff",color:"#2b1b29"};
