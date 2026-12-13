@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Users,
   Radio,
+  BookOpen,
   Eye,
   LockKeyhole,
   ArrowUpRight,
@@ -28,6 +29,13 @@ const oversight = [
       "Review media operations, publishing activity, programme banners and livestream oversight.",
     href: "/media",
     icon: Radio,
+  },
+  {
+    title: "Pastor Workspace",
+    description:
+      "Open the Head Pastor oversight portal, review church-wide reports and pastoral activity.",
+    href: "/pastor",
+    icon: BookOpen,
   },
   {
     title: "Staff Accounts",
@@ -95,6 +103,11 @@ export default function SuperAdminDashboard() {
         <Link className="sideLink" href="/media">
           <Radio size={17} />
           Media Department
+        </Link>
+
+        <Link className="sideLink" href="/pastor">
+          <BookOpen size={17} />
+          Pastor workspace
         </Link>
 
         <Link className="sideLink" href="/admin/users">
