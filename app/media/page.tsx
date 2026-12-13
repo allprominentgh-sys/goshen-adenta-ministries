@@ -23,7 +23,7 @@ export default function MediaDashboard() {
       <header className="mediaHeader">
         <Link href="/media" className="mediaBrand">
           <span className="mediaBrandIcon"><Clapperboard size={21} /></span>
-          <span><strong>GOSHEN</strong><small>MEDIA DEPARTMENT</small></span>
+          <span><strong>GOSHEN MINISTRIES</strong><small>ADENTA BRANCH · MEDIA DEPARTMENT</small></span>
         </Link>
         <nav className="mediaNav">
           <Link href="/" target="_blank" className="mediaWebsite"><Globe size={16} /> View Website <ArrowUpRight size={14} /></Link>
@@ -57,7 +57,7 @@ export default function MediaDashboard() {
         </div>
       </section>
 
-      <footer className="mediaFooter"><span>Goshen Adenta Ministries</span><span>Media Department · Media operations</span></footer>
+      <footer className="mediaFooter"><span>Goshen Ministries, Adenta Branch</span><span>Media Department · Media operations</span></footer>
 
       <style jsx>{`
         .mediaPage{min-height:100vh;background:#f4f8f4;color:#183c27;padding:0 5%;font-family:inherit}
