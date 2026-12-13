@@ -116,7 +116,7 @@ export default function SuperAdminDashboard() {
         </Link>
 
         <div className="sideFoot">
-          Goshen Adenta Ministries
+          Goshen Ministries, Adenta Branch
           <br />
           Central oversight and accountability
         </div>
@@ -149,7 +149,7 @@ export default function SuperAdminDashboard() {
             </h1>
 
             <p>
-              Central supervision of Goshen Adenta Ministries' digital
+              Central supervision of Goshen Ministries, Adenta Branch' digital
               platform. Monitor departments, review access and maintain
               accountability without taking over their daily responsibilities.
             </p>
