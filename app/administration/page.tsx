@@ -43,7 +43,7 @@ const groups = [
           "Expense requests, approval records, receipts, payments and expenditure reports.",
         icon: ClipboardList,
         href: "/admin/expenditure",
-        ready: false,
+        ready: true,
       },
       {
         name: "Finance management",
