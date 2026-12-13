@@ -203,6 +203,12 @@ const quickLinks = [
     href: "/admin/announcements",
   },
   {
+    name: "Submit report to Head Pastor",
+    detail: "Send administrative updates and recommendations",
+    icon: ClipboardCheck,
+    href: "/admin/submit-report",
+  },
+  {
     name: "Pastor reports",
     detail: "Review submitted reports",
     icon: ClipboardCheck,
