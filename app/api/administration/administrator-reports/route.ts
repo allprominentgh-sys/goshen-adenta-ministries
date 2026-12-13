@@ -37,10 +37,13 @@ export async function POST(req: NextRequest) {
     const summary = String(body.summary || "").trim();
     const findings = String(body.findings || "").trim();
     const recommendations = String(body.recommendations || "").trim();
+    const periodStart = body.period_start ? String(body.period_start) : "";
+    const periodEnd = body.period_end ? String(body.period_end) : "";
+    const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
     const allowed = ["general","finance","membership","ministries","events","operations","governance","communications"];
-    if (!title || title.length > 180 || !summary || summary.length > 12000 || findings.length > 12000 || recommendations.length > 12000 || !allowed.includes(reportType)) return NextResponse.json({ error: "Enter a title and summary, and check the report category and field lengths." }, { status: 400 });
+    if (!title || title.length > 180 || !summary || summary.length > 12000 || findings.length > 12000 || recommendations.length > 12000 || !allowed.includes(reportType) || (periodStart && !validDate(periodStart)) || (periodEnd && !validDate(periodEnd)) || (periodStart && periodEnd && periodStart > periodEnd)) return NextResponse.json({ error: "Enter a title and summary, and check the report category and field lengths." }, { status: 400 });
     const sql = await database();
-    const rows = await sql`INSERT INTO administrator_reports (submitted_by,title,report_type,period_start,period_end,summary,findings,recommendations) VALUES (${session.sub},${title},${reportType},${body.period_start || null},${body.period_end || null},${summary},${findings || null},${recommendations || null}) RETURNING id`;
+    const rows = await sql`INSERT INTO administrator_reports (submitted_by,title,report_type,period_start,period_end,summary,findings,recommendations) VALUES (${session.sub},${title},${reportType},${periodStart || null},${periodEnd || null},${summary},${findings || null},${recommendations || null}) RETURNING id`;
     return NextResponse.json({ ok: true, id: rows[0]?.id });
   } catch (error) {
     console.error("Administrator report submission failed:", error);
