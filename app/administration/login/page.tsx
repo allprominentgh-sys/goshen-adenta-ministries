@@ -8,6 +8,7 @@ import Link from "next/link";
 export default function AdministrationLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loginType, setLoginType] = useState<"super_admin" | "administrator">("administrator");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -32,24 +33,14 @@ export default function AdministrationLogin() {
         throw new Error(data.error || "Unable to sign in.");
       }
 
-      // Only Church Administrators and Super Admins
-      // may enter this workspace.
-      if (!["administrator", "super_admin"].includes(data.role)) {
-        await fetch("/api/admin/logout", {
-          method: "POST",
-        });
-
-        throw new Error(
-          "This account does not have Church Administration access."
-        );
+      if (data.role !== loginType) {
+        await fetch("/api/admin/logout", { method: "POST" });
+        throw new Error(loginType === "super_admin"
+          ? "This account is not authorised as an Admin (Super Admin)."
+          : "This account is not authorised as a Church Administrator.");
       }
 
-      if (data.role === "super_admin") {
-        window.location.replace("/admin");
-        return;
-      }
-
-      window.location.replace("/administration");
+      window.location.replace(loginType === "super_admin" ? "/admin" : "/administration");
     } catch (err) {
       setError(
         err instanceof Error
@@ -91,6 +82,11 @@ export default function AdministrationLogin() {
           facilities, staff, records and administration.
         </p>
 
+        <div className="authRoleSwitch" role="group" aria-label="Choose account type">
+          <button type="button" className={loginType === "super_admin" ? "authRoleOption authRoleOptionActive" : "authRoleOption"} aria-pressed={loginType === "super_admin"} onClick={() => { setLoginType("super_admin"); setError(""); }}>Admin</button>
+          <button type="button" className={loginType === "administrator" ? "authRoleOption authRoleOptionActive" : "authRoleOption"} aria-pressed={loginType === "administrator"} onClick={() => { setLoginType("administrator"); setError(""); }}>Administrator</button>
+        </div>
+
         <form onSubmit={submit}>
           <label>
             Email address
@@ -131,7 +127,7 @@ export default function AdministrationLogin() {
         </form>
 
         <small className="authFoot">
-          Authorised Church Administrators only.
+          Authorised Admins and Church Administrators only.
           {" "}
           <Link href="/">Return to website</Link>
         </small>
