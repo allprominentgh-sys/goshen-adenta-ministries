@@ -105,7 +105,7 @@ const groups = [
           "Staff and volunteer profiles, roles, contact details, service records and leave.",
         icon: UserRoundCog,
         href: "/admin/hr",
-        ready: false,
+        ready: true,
       },
       {
         name: "Volunteer coordination",
