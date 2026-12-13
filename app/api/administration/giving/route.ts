@@ -24,13 +24,13 @@ async function database(){const sql=getDb();await sql`CREATE TABLE IF NOT EXISTS
   category VARCHAR(30) NOT NULL CHECK(category IN ('tithe','offering','donation','fundraising','other')),
   amount NUMERIC(14,2) NOT NULL CHECK(amount>0),
   payment_method VARCHAR(30) NOT NULL CHECK(payment_method IN ('cash','mobile_money','bank_transfer','cheque','other')),
-  giving_record_id BIGINT REFERENCES church_giving_records(id) ON DELETE RESTRICT,
+  giving_record_id BIGINT,
   reference VARCHAR(120),
   description VARCHAR(500),
   recorded_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
  )`;
- await sql`ALTER TABLE church_finance_income ADD COLUMN IF NOT EXISTS giving_record_id BIGINT REFERENCES church_giving_records(id) ON DELETE RESTRICT`;
+ await sql`ALTER TABLE church_finance_income ADD COLUMN IF NOT EXISTS giving_record_id BIGINT`;
  await sql`CREATE UNIQUE INDEX IF NOT EXISTS church_finance_income_giving_record_unique ON church_finance_income(giving_record_id) WHERE giving_record_id IS NOT NULL`;
  return sql;}
 const dateOk=(v:unknown)=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v));
