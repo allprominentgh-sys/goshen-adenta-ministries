@@ -1,0 +1,39 @@
+"use client";
+import {useEffect,useMemo,useState} from "react";
+import Link from "next/link";
+type Worker={id:number;full_name:string;worker_type:string;department:string;position_title:string;phone:string|null;email:string|null;start_date:string|null;status:string;notes:string|null};
+type Form={full_name:string;worker_type:string;department:string;position_title:string;phone:string;email:string;start_date:string;status:string;notes:string};
+const empty:Form={full_name:"",worker_type:"staff",department:"",position_title:"",phone:"",email:"",start_date:"",status:"active",notes:""};
+const input:React.CSSProperties={width:"100%",padding:11,border:"1px solid #ded2d9",borderRadius:8,boxSizing:"border-box",font:"inherit",background:"#fff"};
+const panel:React.CSSProperties={background:"#fff",border:"1px solid #e7dcdf",borderRadius:14,padding:20};
+const label:React.CSSProperties={display:"grid",gap:6,fontWeight:650,fontSize:14};
+const btn:React.CSSProperties={background:"#542e4d",color:"#fff",border:0,borderRadius:9,padding:"11px 15px",fontWeight:700};
+export default function WorkerRecordsPage(){
+ const [workers,setWorkers]=useState<Worker[]>([]),[form,setForm]=useState<Form>(empty),[editing,setEditing]=useState<number|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState(""),[search,setSearch]=useState(""),[kind,setKind]=useState("all"),[status,setStatus]=useState("all");
+ async function load(){try{const r=await fetch("/api/administration/hr",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"Could not load worker records");setWorkers(d.workers||[]);}catch(e){setError(e instanceof Error?e.message:"Could not load worker records");}}
+ useEffect(()=>{load();},[]);
+ const filtered=useMemo(()=>workers.filter(w=>(kind==="all"||w.worker_type===kind)&&(status==="all"||w.status===status)&&[w.full_name,w.department,w.position_title,w.email||"",w.phone||""].join(" ").toLowerCase().includes(search.toLowerCase())),[workers,kind,status,search]);
+ function set(k:keyof Form,v:string){setForm(f=>({...f,[k]:v}));}
+ function startEdit(w:Worker){setEditing(w.id);setForm({full_name:w.full_name,worker_type:w.worker_type,department:w.department,position_title:w.position_title,phone:w.phone||"",email:w.email||"",start_date:w.start_date?.slice(0,10)||"",status:w.status,notes:w.notes||""});}
+ async function save(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setMessage("");try{const r=await fetch("/api/administration/hr",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editing?{...form,id:editing}:form)});const d=await r.json();if(!r.ok)throw Error(d.error||"Could not save record");setMessage(editing?"Worker record updated.":"Worker record created.");setForm(empty);setEditing(null);await load();}catch(e){setError(e instanceof Error?e.message:"Could not save record");}finally{setBusy(false);}}
+ const stats=[["Total workers",workers.length],["Active",workers.filter(w=>w.status==="active").length],["Staff",workers.filter(w=>w.worker_type==="staff").length],["Volunteers",workers.filter(w=>w.worker_type==="volunteer").length]];
+ return <main style={{minHeight:"100vh",background:"#f7f3f1",color:"#2b1b29",padding:"26px max(18px,5vw)"}}>
+ <Link href="/administration" style={{color:"#68445f",textDecoration:"none"}}>← Administration dashboard</Link>
+ <header style={{maxWidth:1100,margin:"28px auto 22px"}}><p style={{color:"#80536f",fontSize:11,fontWeight:800,letterSpacing:2}}>CHURCH ADMINISTRATION · HUMAN RESOURCES</p><h1 style={{fontSize:34,margin:"8px 0"}}>Worker records</h1><p style={{color:"#806d79",lineHeight:1.6}}>Maintain staff and volunteer profiles, departments, positions, contact details and service status.</p></header>
+ <section style={{maxWidth:1100,margin:"0 auto",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:12}}>{stats.map(([k,v])=><article key={String(k)} style={panel}><small>{k}</small><h2>{v}</h2></article>)}</section>
+ <section style={{maxWidth:1100,margin:"18px auto",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,340px),1fr))",gap:16,alignItems:"start"}}>
+ <article style={panel}><h2>{editing?"Edit worker":"Add worker"}</h2><form onSubmit={save} style={{display:"grid",gap:11}}>
+ <label style={label}>Full name<input required maxLength={160} value={form.full_name} onChange={e=>set("full_name",e.target.value)} style={input}/></label>
+ <label style={label}>Worker type<select value={form.worker_type} onChange={e=>set("worker_type",e.target.value)} style={input}><option value="staff">Staff</option><option value="volunteer">Volunteer</option></select></label>
+ <label style={label}>Department / ministry<input required maxLength={120} value={form.department} onChange={e=>set("department",e.target.value)} style={input}/></label>
+ <label style={label}>Position / responsibility<input required maxLength={120} value={form.position_title} onChange={e=>set("position_title",e.target.value)} style={input}/></label>
+ <label style={label}>Phone<input maxLength={40} value={form.phone} onChange={e=>set("phone",e.target.value)} style={input}/></label>
+ <label style={label}>Email<input type="email" maxLength={254} value={form.email} onChange={e=>set("email",e.target.value)} style={input}/></label>
+ <label style={label}>Start date<input type="date" value={form.start_date} onChange={e=>set("start_date",e.target.value)} style={input}/></label>
+ <label style={label}>Status<select value={form.status} onChange={e=>set("status",e.target.value)} style={input}><option value="active">Active</option><option value="on_leave">On leave</option><option value="inactive">Inactive</option></select></label>
+ <label style={label}>Administrative notes<textarea rows={3} maxLength={3000} value={form.notes} onChange={e=>set("notes",e.target.value)} style={input}/></label>
+ <div style={{display:"flex",gap:8}}><button disabled={busy} style={btn}>{busy?"Saving…":editing?"Update worker":"Save worker"}</button>{editing&&<button type="button" onClick={()=>{setEditing(null);setForm(empty);}} style={{...btn,background:"#786b74"}}>Cancel</button>}</div></form>
+ {error&&<p role="alert" style={{color:"#a33b2b"}}>{error}</p>}{message&&<p role="status" style={{color:"#26734b"}}>{message}</p>}</article>
+ <article style={panel}><h2>Worker directory</h2><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, department, position or contact" style={input}/><div style={{display:"flex",gap:8,marginTop:9}}><select value={kind} onChange={e=>setKind(e.target.value)} style={input}><option value="all">All types</option><option value="staff">Staff</option><option value="volunteer">Volunteers</option></select><select value={status} onChange={e=>setStatus(e.target.value)} style={input}><option value="all">All statuses</option><option value="active">Active</option><option value="on_leave">On leave</option><option value="inactive">Inactive</option></select></div>
+ {filtered.length===0?<p style={{color:"#806d79"}}>No matching worker records.</p>:<div style={{display:"grid",gap:10,marginTop:14}}>{filtered.map(w=><div key={w.id} style={{border:"1px solid #eadfe5",borderRadius:9,padding:12}}><b>{w.full_name}</b><p style={{margin:"5px 0",color:"#806d79",fontSize:13}}>{w.worker_type} · {w.department} · {w.position_title} · {w.status.replace("_"," ")}</p>{w.phone&&<small>{w.phone}</small>}{w.email&&<small style={{display:"block"}}>{w.email}</small>}<button onClick={()=>startEdit(w)} style={{...btn,padding:"8px 12px",marginTop:8}}>Edit</button></div>)}</div>}</article></section></main>;
+}
