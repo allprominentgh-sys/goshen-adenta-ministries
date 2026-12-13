@@ -90,7 +90,7 @@ const groups = [
           "Supplier contacts, quotations, service agreements and contract renewals.",
         icon: Handshake,
         href: "/admin/vendors",
-        ready: false,
+        ready: true,
       },
     ],
   },
