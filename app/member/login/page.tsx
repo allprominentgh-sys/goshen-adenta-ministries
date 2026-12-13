@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Church, LogIn, UserRoundPlus, LockKeyhole } from "lucide-react";
 
@@ -14,7 +14,7 @@ export default function MemberLoginPage() {
   const [repeatPassword,setRepeatPassword] = useState("");
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
-  const [busy,setBusy] = useState(false);
+  const [busy,setBusy] = useState(false);\n  useEffect(() => { if (new URLSearchParams(window.location.search).get("mode") === "register") setTab("register"); }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
