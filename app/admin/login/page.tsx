@@ -6,6 +6,13 @@ import Link from "next/link";
 
 type StaffRole = "super_admin" | "administrator" | "media" | "pastor";
 
+const workspaceOptions: { role: StaffRole; label: string }[] = [
+  { role: "super_admin", label: "Admin" },
+  { role: "administrator", label: "Administration" },
+  { role: "media", label: "Media" },
+  { role: "pastor", label: "Pastor" },
+];
+
 function destinationForRole(role: string, requestedNext: string | null) {
   const destinations: Record<StaffRole, string> = {
     super_admin: "/admin",
@@ -49,6 +56,7 @@ function destinationForRole(role: string, requestedNext: string | null) {
 }
 
 export default function AdminLogin() {
+  const [selectedRole, setSelectedRole] = useState<StaffRole>("super_admin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +78,10 @@ export default function AdminLogin() {
 
       if (!response.ok) {
         throw new Error(data.error || "Unable to sign in.");
+      }
+
+      if (data.role !== selectedRole) {
+        throw new Error("This account is not authorised for the selected workspace. Choose the correct tab and try again.");
       }
 
       const requestedNext = new URLSearchParams(window.location.search).get("next");
@@ -100,7 +112,48 @@ export default function AdminLogin() {
           Welcome <em>back.</em>
         </h1>
 
-        <p>Sign in to open your authorised Goshen workspace.</p>
+        <p>Choose your authorised workspace, then sign in with your staff account.</p>
+
+        <div
+          role="group"
+          aria-label="Choose staff workspace"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+            gap: 6,
+            margin: "22px 0 26px",
+            padding: 5,
+            border: "1px solid #eadfe7",
+            background: "#faf7f9",
+          }}
+        >
+          {workspaceOptions.map((option) => {
+            const active = selectedRole === option.role;
+            return (
+              <button
+                key={option.role}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setSelectedRole(option.role);
+                  setError("");
+                }}
+                style={{
+                  minWidth: 0,
+                  padding: "12px 5px",
+                  border: active ? "1px solid #563b53" : "1px solid transparent",
+                  background: active ? "#563b53" : "transparent",
+                  color: active ? "#fff" : "#765f73",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
 
         <form onSubmit={submit}>
           <label>
