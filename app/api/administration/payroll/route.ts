@@ -62,7 +62,6 @@ export async function POST(req: NextRequest) {
     if (!Number.isSafeInteger(workerId) || workerId < 1 || !payPeriod || base === null || allowances === null || deductions === null || status !== "draft" || paymentDate || reference || notes.length > 3000) return NextResponse.json({ error: "Check the worker, pay period, amounts and payment details." }, { status: 400 });
     const gross = Math.round((base + allowances) * 100) / 100, net = Math.round((gross - deductions) * 100) / 100;
     if (net < 0) return NextResponse.json({ error: "Deductions cannot exceed gross pay." }, { status: 400 });
-    if (status === "paid" && (!paymentDate || !reference)) return NextResponse.json({ error: "A payment date and payment reference are required before marking payroll as paid." }, { status: 400 });
     const sql = await db();
     const workers = await sql`SELECT id, full_name, department, position_title, worker_type, status FROM church_worker_records WHERE id = ${workerId}`;
     const worker = workers[0];
