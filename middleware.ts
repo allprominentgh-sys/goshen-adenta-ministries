@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/auth";
 
@@ -17,7 +16,7 @@ const MEDIA_API_PATHS = [
   "/api/media/livestream",
 ];
 
-const PRIVILEGED_ROLES = ["super_admin", "administrator"];
+const MEDIA_VIEW_ROLES = ["media", "super_admin"];
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -25,7 +24,8 @@ export async function middleware(request: NextRequest) {
   if (
     PUBLIC_PATHS.includes(path) ||
     path.startsWith("/api/admin/login") ||
-    path.startsWith("/api/admin/bootstrap")
+    path.startsWith("/api/admin/bootstrap") ||
+    path.startsWith("/api/admin/bootstrap/")
   ) {
     return NextResponse.next();
   }
@@ -50,7 +50,6 @@ export async function middleware(request: NextRequest) {
 
     const url = new URL(loginPath, request.url);
     url.searchParams.set("next", path);
-
     return NextResponse.redirect(url);
   }
 
@@ -63,65 +62,40 @@ export async function middleware(request: NextRequest) {
 
   if (pastorArea && !["pastor", "super_admin"].includes(role)) {
     if (path.startsWith("/api/")) {
-      return NextResponse.json(
-        { error: "Not authorised." },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
-
-    return NextResponse.redirect(
-      new URL(
-        role === "media" ? "/media" : "/administration",
-        request.url
-      )
-    );
+    return NextResponse.redirect(new URL(
+      role === "media" ? "/media" : "/administration",
+      request.url
+    ));
   }
 
   const administrationArea =
-    path === "/administration" ||
-    path.startsWith("/administration/");
+    path === "/administration" || path.startsWith("/administration/");
 
-  if (
-    administrationArea &&
-    !["administrator", "super_admin"].includes(role)
-  ) {
+  if (administrationArea && !["administrator", "super_admin"].includes(role)) {
     if (path.startsWith("/api/")) {
       return NextResponse.json(
         { error: "Not authorised for Church Administration." },
         { status: 403 }
       );
     }
-
-    return NextResponse.redirect(
-      new URL(
-        role === "media" ? "/media" : "/admin",
-        request.url
-      )
-    );
+    return NextResponse.redirect(new URL(
+      role === "media" ? "/media" : "/admin",
+      request.url
+    ));
   }
 
   if (path === "/admin" && role !== "super_admin") {
-    return NextResponse.redirect(
-      new URL(
-        role === "media" ? "/media" : "/administration",
-        request.url
-      )
-    );
+    return NextResponse.redirect(new URL(
+      role === "media" ? "/media" : "/administration",
+      request.url
+    ));
   }
 
-  const mediaPage =
-    path === "/media" ||
-    path.startsWith("/media/");
-
-  if (
-    mediaPage &&
-    role !== "media" &&
-    !PRIVILEGED_ROLES.includes(role) &&
-    role !== "pastor"
-  ) {
-    return NextResponse.redirect(
-      new URL("/administration", request.url)
-    );
+  const mediaPage = path === "/media" || path.startsWith("/media/");
+  if (mediaPage && !MEDIA_VIEW_ROLES.includes(role)) {
+    return NextResponse.redirect(new URL("/administration", request.url));
   }
 
   const adminModuleArea =
@@ -133,39 +107,27 @@ export async function middleware(request: NextRequest) {
     adminModuleArea &&
     !["administrator", "super_admin"].includes(role)
   ) {
-    return NextResponse.redirect(
-      new URL(
-        role === "media" ? "/media" : "/pastor",
-        request.url
-      )
-    );
+    return NextResponse.redirect(new URL(
+      role === "media" ? "/media" : "/pastor",
+      request.url
+    ));
   }
 
   const adminApi = path.startsWith("/api/admin/");
-
   if (
     adminApi &&
     role === "media" &&
     !MEDIA_API_PATHS.includes(path)
   ) {
     return NextResponse.json(
-      {
-        error:
-          "This action is not available to the Media Department.",
-      },
+      { error: "This action is not available to the Media Department." },
       { status: 403 }
     );
   }
 
-  if (
-    path.startsWith("/api/media/") &&
-    role !== "media" &&
-    !PRIVILEGED_ROLES.includes(role)
-  ) {
-    return NextResponse.json(
-      { error: "Not authorised." },
-      { status: 403 }
-    );
+  const mediaApi = path.startsWith("/api/media/");
+  if (mediaApi && !MEDIA_VIEW_ROLES.includes(role)) {
+    return NextResponse.json({ error: "Not authorised." }, { status: 403 });
   }
 
   return NextResponse.next();
