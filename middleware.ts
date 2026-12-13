@@ -5,6 +5,7 @@ import { readAdminSession } from "@/lib/auth";
 const PUBLIC_PATHS = [
   "/admin/login",
   "/admin/setup",
+  "/administration/login",
   "/media/login",
   "/api/admin/first-login",
 ];
@@ -43,7 +44,9 @@ export async function middleware(request: NextRequest) {
 
     const loginPath = path.startsWith("/media")
       ? "/media/login"
-      : "/admin/login";
+      : path.startsWith("/administration")
+        ? "/administration/login"
+        : "/admin/login";
 
     const url = new URL(loginPath, request.url);
     url.searchParams.set("next", path);
@@ -53,7 +56,6 @@ export async function middleware(request: NextRequest) {
 
   const role = session.role;
 
-  // Pastor workspace
   const pastorArea =
     path === "/pastor" ||
     path.startsWith("/pastor/") ||
@@ -75,7 +77,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Church Administration dashboard
   const administrationArea =
     path === "/administration" ||
     path.startsWith("/administration/");
@@ -99,7 +100,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Super Admin main dashboard
   if (path === "/admin" && role !== "super_admin") {
     return NextResponse.redirect(
       new URL(
@@ -109,7 +109,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Media workspace
   const mediaPage =
     path === "/media" ||
     path.startsWith("/media/");
@@ -125,7 +124,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Existing administration module routes under /admin/*
   const adminModuleArea =
     path.startsWith("/admin/") &&
     path !== "/admin/login" &&
@@ -143,7 +141,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Media API restrictions
   const adminApi = path.startsWith("/api/admin/");
 
   if (
@@ -160,7 +157,6 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Media APIs
   if (
     path.startsWith("/api/media/") &&
     role !== "media" &&
