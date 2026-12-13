@@ -46,6 +46,15 @@ export async function GET(req: NextRequest) {
       updated_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`;
+    await sql`CREATE TABLE IF NOT EXISTS church_worker_records (
+      id BIGSERIAL PRIMARY KEY, full_name VARCHAR(160) NOT NULL,
+      worker_type VARCHAR(20) NOT NULL CHECK(worker_type IN ('staff','volunteer')),
+      department VARCHAR(120) NOT NULL, position_title VARCHAR(120) NOT NULL,
+      phone VARCHAR(40), email VARCHAR(254), start_date DATE,
+      status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK(status IN ('active','on_leave','inactive')),
+      notes TEXT, created_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
     await sql`CREATE TABLE IF NOT EXISTS church_payroll_records (
       id BIGSERIAL PRIMARY KEY,
       worker_id BIGINT NOT NULL REFERENCES church_worker_records(id) ON DELETE RESTRICT,
