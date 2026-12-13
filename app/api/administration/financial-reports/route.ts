@@ -24,6 +24,45 @@ export async function GET(req: NextRequest) {
 
   try {
     const sql = getDb();
+    await sql`CREATE TABLE IF NOT EXISTS church_finance_income (
+      id BIGSERIAL PRIMARY KEY, entry_date DATE NOT NULL,
+      category VARCHAR(30) NOT NULL CHECK(category IN ('tithe','offering','donation','fundraising','other')),
+      amount NUMERIC(14,2) NOT NULL CHECK(amount>0),
+      payment_method VARCHAR(30) NOT NULL CHECK(payment_method IN ('cash','mobile_money','bank_transfer','cheque','other')),
+      giving_record_id BIGINT, reference VARCHAR(120), description VARCHAR(500),
+      recorded_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
+    await sql`CREATE TABLE IF NOT EXISTS church_expenditure_records (
+      id BIGSERIAL PRIMARY KEY, expense_date DATE NOT NULL,
+      category VARCHAR(40) NOT NULL CHECK(category IN ('utilities','maintenance','supplies','transport','welfare','events','salary','vendor','other')),
+      payee VARCHAR(160) NOT NULL, description VARCHAR(1000) NOT NULL,
+      amount NUMERIC(14,2) NOT NULL CHECK(amount>0),
+      payment_method VARCHAR(30) NOT NULL CHECK(payment_method IN ('cash','mobile_money','bank_transfer','cheque','other')),
+      status VARCHAR(20) NOT NULL DEFAULT 'requested' CHECK(status IN ('requested','approved','rejected','paid')),
+      receipt_reference VARCHAR(180), payment_reference VARCHAR(180), payment_date DATE,
+      decision_note VARCHAR(1000),
+      recorded_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+      updated_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`;
+    await sql`CREATE TABLE IF NOT EXISTS church_payroll_records (
+      id BIGSERIAL PRIMARY KEY,
+      worker_id BIGINT NOT NULL REFERENCES church_worker_records(id) ON DELETE RESTRICT,
+      worker_name VARCHAR(160) NOT NULL, department VARCHAR(120) NOT NULL,
+      position_title VARCHAR(120) NOT NULL, pay_period DATE NOT NULL,
+      base_salary NUMERIC(14,2) NOT NULL CHECK(base_salary>=0),
+      allowances NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK(allowances>=0),
+      deductions NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK(deductions>=0),
+      gross_pay NUMERIC(14,2) NOT NULL CHECK(gross_pay>=0),
+      net_pay NUMERIC(14,2) NOT NULL CHECK(net_pay>=0),
+      status VARCHAR(20) NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','approved','paid')),
+      payment_date DATE, payment_reference VARCHAR(160), notes TEXT,
+      created_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(worker_id,pay_period)
+    )`;
+    await sql`ALTER TABLE church_finance_income ADD COLUMN IF NOT EXISTS giving_record_id BIGINT`;
     const [income, expenses, payroll, monthly] = await Promise.all([
       sql`SELECT COALESCE(SUM(amount),0)::numeric(14,2) AS total, COUNT(*)::int AS count
           FROM church_finance_income WHERE entry_date BETWEEN ${start}::date AND ${end}::date`,
