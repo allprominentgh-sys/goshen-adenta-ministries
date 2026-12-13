@@ -17,6 +17,7 @@ const PUBLIC_PATHS = [
 const MEDIA_API_PATHS = [
   "/api/admin/podcast",
   "/api/admin/gallery",
+  "/api/admin/program-banners",
   "/api/admin/scripture",
   "/api/media/livestream",
 ];
