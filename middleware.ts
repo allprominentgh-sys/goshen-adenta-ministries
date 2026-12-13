@@ -103,26 +103,27 @@ export async function middleware(request: NextRequest) {
     path !== "/admin/login" &&
     path !== "/admin/setup";
 
-  if (
-    adminModuleArea &&
-    !["administrator", "super_admin"].includes(role)
-  ) {
+  if (adminModuleArea && role !== "super_admin") {
     return NextResponse.redirect(new URL(
-      role === "media" ? "/media" : "/pastor",
+      role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/administration",
       request.url
     ));
   }
 
   const adminApi = path.startsWith("/api/admin/");
-  if (
-    adminApi &&
-    role === "media" &&
-    !MEDIA_API_PATHS.includes(path)
-  ) {
-    return NextResponse.json(
-      { error: "This action is not available to the Media Department." },
-      { status: 403 }
-    );
+  const sharedAdminApi = [
+    "/api/admin/login",
+    "/api/admin/logout",
+    "/api/admin/bootstrap",
+    "/api/admin/first-login",
+  ].includes(path);
+
+  if (adminApi && !sharedAdminApi && MEDIA_API_PATHS.includes(path) && !MEDIA_VIEW_ROLES.includes(role)) {
+    return NextResponse.json({ error: "This action is reserved for the Media Department." }, { status: 403 });
+  }
+
+  if (adminApi && !sharedAdminApi && !MEDIA_API_PATHS.includes(path) && role !== "super_admin") {
+    return NextResponse.json({ error: "Super Admin access is required for this action." }, { status: 403 });
   }
 
   const mediaApi = path.startsWith("/api/media/");
