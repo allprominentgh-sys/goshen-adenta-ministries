@@ -89,7 +89,7 @@ const groups = [
         detail:
           "Supplier contacts, quotations, service agreements and contract renewals.",
         icon: Handshake,
-        href: "/admin/vendors",
+        href: "/administration/vendors",
         ready: true,
       },
     ],
@@ -158,7 +158,7 @@ const groups = [
         detail:
           "Track legal and regulatory obligations, insurance, safety policies and screening requirements.",
         icon: ShieldCheck,
-        href: "/admin/compliance",
+        href: "/administration/compliance",
         ready: true,
       },
       {
@@ -166,7 +166,7 @@ const groups = [
         detail:
           "Meeting agendas, minutes, board papers and distribution of official documents.",
         icon: Scale,
-        href: "/admin/governance",
+        href: "/administration/governance",
         ready: true,
       },
       {
