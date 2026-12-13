@@ -167,7 +167,7 @@ const groups = [
           "Meeting agendas, minutes, board papers and distribution of official documents.",
         icon: Scale,
         href: "/admin/governance",
-        ready: false,
+        ready: true,
       },
       {
         name: "Pastor oversight reports",
