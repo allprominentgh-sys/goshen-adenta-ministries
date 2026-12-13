@@ -31,7 +31,7 @@ export default function MemberLoginPage() {
     finally { setBusy(false); }
   }
   return <main className="memberAuth">
-    <header className="memberBrand"><Link className="memberBrandLink" href="/"><span className="brandIcon"><Church size={27}/></span><span><b>GOSHEN ADENTA MINISTRIES</b><small>MEMBER COMMUNITY</small></span></Link></header>
+    <header className="memberBrand"><Link className="memberBrandLink" href="/"><span className="brandIcon"><Church size={27}/></span><span><b>GOSHEN MINISTRIES, ADENTA BRANCH</b><small>MEMBER COMMUNITY</small></span></Link></header>
     <section className="memberCard">
       <span className="memberEyebrow">GOSHEN MEMBER PORTAL</span>
       <h1>{tab === "signin" ? <>Welcome back.</> : <>Join our <em>community.</em></>}</h1>
@@ -61,10 +61,10 @@ export default function MemberLoginPage() {
       .memberBrand{max-width:1120px;margin:0 auto clamp(38px,7vw,68px)}
       .memberBrandLink,.memberBrandLink:link,.memberBrandLink:visited,.memberBrandLink:hover,.memberBrandLink:active{display:inline-flex;align-items:center;gap:14px;text-decoration:none!important;color:var(--member-plum)!important}
       .brandIcon{width:58px;height:58px;border:1px solid var(--member-gold);border-radius:50%;display:grid;place-items:center;color:var(--member-gold);background:#fffaf5}
-      .memberBrand b,.memberBrand small{display:block}.memberBrand b{font:700 19px 'Playfair Display',Georgia,serif;letter-spacing:1.2px}.memberBrand small{font-size:9px;letter-spacing:2.6px;margin-top:5px;color:var(--member-mauve)}
+      .memberBrand b,.memberBrand small{display:block}.memberBrand b{font:700 19px var(--church-font);letter-spacing:1.2px}.memberBrand small{font-size:9px;letter-spacing:2.6px;margin-top:5px;color:var(--member-mauve)}
       .memberCard{max-width:730px;margin:0 auto;background:#fffdfb;border:1px solid #e5d9e1;padding:clamp(25px,6vw,52px);box-shadow:0 24px 70px rgba(57,40,58,.10);border-radius:3px}
       .memberEyebrow{font-size:11px;font-weight:800;letter-spacing:3px;color:var(--member-mauve)}
-      .memberCard h1{font:500 clamp(36px,7vw,58px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-1.2px;margin:27px 0 13px;color:var(--member-plum)}
+      .memberCard h1{font:700 clamp(36px,7vw,58px)/1.12 var(--church-font);letter-spacing:-1.2px;margin:27px 0 13px;color:var(--member-plum)}
       .memberCard h1 em{font-style:italic;color:var(--member-gold)}
       .memberCard>p{color:var(--member-muted);font-size:16px;line-height:1.7;margin:0 0 32px}
       .memberTabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e7dfe4;margin-bottom:27px}
