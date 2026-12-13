@@ -38,6 +38,14 @@ const groups = [
         ready: false,
       },
       {
+        name: "Expenditure management",
+        detail:
+          "Expense requests, approval records, receipts, payments and expenditure reports.",
+        icon: ClipboardList,
+        href: "/admin/expenditure",
+        ready: false,
+      },
+      {
         name: "Bookkeeping & budgets",
         detail:
           "Track income and expenses, accounts payable/receivable and annual budgets.",
@@ -46,9 +54,9 @@ const groups = [
         ready: false,
       },
       {
-        name: "Payroll & financial reports",
+        name: "Payroll",
         detail:
-          "Staff salary records and periodic statements for church leadership.",
+          "Salary records, allowances, deductions, payslips and payroll history.",
         icon: ClipboardList,
         href: "/admin/payroll",
         ready: false,
@@ -92,9 +100,9 @@ const groups = [
       "Support paid staff and organize church volunteers.",
     items: [
       {
-        name: "Staff administration",
+        name: "Worker records",
         detail:
-          "Staff onboarding, leave records and HR documentation.",
+          "Staff and volunteer profiles, roles, contact details, service records and leave.",
         icon: UserRoundCog,
         href: "/admin/hr",
         ready: false,
@@ -115,9 +123,17 @@ const groups = [
       "Maintain accurate church records and coordinate official church-office communications.",
     items: [
       {
-        name: "Membership & attendance records",
+        name: "Attendance management",
         detail:
-          "Member directory, attendance, baptism and marriage records.",
+          "Record attendance for church services, meetings, workers and ministry activities.",
+        icon: ClipboardCheck,
+        href: "/admin/attendance",
+        ready: false,
+      },
+      {
+        name: "Membership records",
+        detail:
+          "Member directory, registration, membership status, baptism and marriage records.",
         icon: Users,
         href: "/admin/members",
         ready: true,
