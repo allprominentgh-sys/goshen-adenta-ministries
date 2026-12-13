@@ -35,7 +35,7 @@ const groups = [
           "Record giving, reconcile collections and maintain donor records.",
         icon: Wallet,
         href: "/admin/giving",
-        ready: false,
+        ready: true,
       },
       {
         name: "Expenditure management",
