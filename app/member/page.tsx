@@ -11,6 +11,7 @@ export default function MemberHome() {
   const [myCare, setMyCare] = useState<{prayers:any[];testimonies:any[]}>({prayers:[],testimonies:[]});
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unread, setUnread] = useState(0);
+  const [pushState, setPushState] = useState("checking");
   useEffect(() => {
     fetch("/api/member/me", { cache: "no-store" }).then(async r => {
       const d = await r.json();
@@ -39,6 +40,40 @@ export default function MemberHome() {
     const payload = kind === "prayer" ? { kind, request: values.get("request") } : { kind, title: values.get("title"), body: values.get("body") };
     try { const r = await fetch("/api/member/care", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Submission failed."); setCareMessage(d.message); form.reset(); await loadMyCare(); } catch (e) { setCareMessage(e instanceof Error ? e.message : "Submission failed."); } finally { setCareBusy(false); }
   }
+  useEffect(() => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) { setPushState("unsupported"); return; }
+    navigator.serviceWorker.register("/sw.js").then(async registration => {
+      const existing = await registration.pushManager.getSubscription();
+      setPushState(existing ? "enabled" : Notification.permission === "denied" ? "blocked" : "disabled");
+    }).catch(() => setPushState("unsupported"));
+  }, []);
+  function decodeVapidKey(value: string) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, char => char.charCodeAt(0));
+  }
+  async function togglePush() {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) { setPushState("unsupported"); return; }
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const existing = await registration.pushManager.getSubscription();
+      if (existing) {
+        await existing.unsubscribe();
+        await fetch("/api/member/push-subscription", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: existing.endpoint }) });
+        setPushState("disabled");
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") { setPushState(permission === "denied" ? "blocked" : "disabled"); return; }
+      const keyResponse = await fetch("/api/member/push-subscription", { cache: "no-store" });
+      const keyData = await keyResponse.json();
+      if (!keyData.publicKey) throw new Error("Push notifications are not configured yet.");
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeVapidKey(keyData.publicKey) });
+      const saved = await fetch("/api/member/push-subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription }) });
+      if (!saved.ok) throw new Error("Could not save your notification preference.");
+      setPushState("enabled");
+    } catch (e) { setCareMessage(e instanceof Error ? e.message : "Could not update notification settings."); }
+  }
   async function signOut() {
     await fetch("/api/member/logout", { method: "POST" });
     window.location.replace("/member/login");
@@ -49,7 +84,7 @@ export default function MemberHome() {
     {!data && !error && <p className="loading">Loading your member portal…</p>}
     {data && <>
       <section className="welcome"><span>MEMBER PORTAL</span><h1>Welcome, {data.member.name}.</h1><p>Stay connected with church life, messages and the Goshen community.</p></section>
-      <section className="section notifications"><div className="notificationHeading"><h2><Bell size={19}/> Notifications {unread > 0 && <span className="unreadCount">{unread}</span>}</h2>{unread > 0 && <button onClick={() => markNotificationRead()}><CheckCheck size={15}/> Mark all read</button>}</div>{notifications.length ? notifications.map(n => <article className={"notification " + (n.read_at ? "read" : "unread")} key={n.id}><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString("en-GB")}</small></div>{!n.read_at && <button onClick={() => markNotificationRead(n.id)}>Mark read</button>}</article>) : <p className="empty">You’ll see programme announcements, new podcast alerts and live radio notices here.</p>}</section>
+      <section className="section notifications"><div className="notificationHeading"><h2><Bell size={19}/> Notifications {unread > 0 && <span className="unreadCount">{unread}</span>}</h2><div className="notificationActions"><button onClick={togglePush} disabled={pushState === "checking" || pushState === "blocked" || pushState === "unsupported"}>{pushState === "enabled" ? "Turn off push alerts" : pushState === "checking" ? "Checking…" : pushState === "blocked" ? "Notifications blocked in browser" : pushState === "unsupported" ? "Push unavailable on this browser" : "Enable push alerts"}</button>{unread > 0 && <button onClick={() => markNotificationRead()}><CheckCheck size={15}/> Mark all read</button>}</div></div>{notifications.length ? notifications.map(n => <article className={"notification " + (n.read_at ? "read" : "unread")} key={n.id}><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString("en-GB")}</small></div>{!n.read_at && <button onClick={() => markNotificationRead(n.id)}>Mark read</button>}</article>) : <p className="empty">You’ll see programme announcements, new podcast alerts and live radio notices here.</p>}</section>
       <section className="tiles">
         <article><Headphones/><b>Podcasts</b><small>Listen to church messages and conversations.</small></article>
         <article><Megaphone/><b>Church updates</b><small>Read announcements and notices.</small></article>
@@ -72,7 +107,7 @@ export default function MemberHome() {
       .welcome{padding:45px 0 30px}.welcome span{font-size:10px;letter-spacing:2px;font-weight:800;color:#456fba}.welcome h1{font:500 clamp(32px,5vw,48px) Georgia,serif;margin:12px 0}.welcome p,.item p,.episode p{color:#667794;line-height:1.6}
       .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.tiles article,.section{background:white;border:1px solid #dbe5f3;padding:19px}.tiles article{display:grid;gap:9px}.tiles svg{color:#456fba}.tiles small,.empty,.loading,.note{font-size:12px;color:#71819c;line-height:1.5}
       .section{margin-top:18px}.section h2{font:500 23px Georgia,serif;margin:0 0 14px}.section form{display:grid;gap:10px;margin-top:12px}.section textarea,.section input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dbe5f3;border-radius:6px;font:inherit;color:#203f78;background:#fff}.section textarea{min-height:110px;resize:vertical}.section form button{justify-self:start;background:#203f78;color:white;border:0;border-radius:5px;padding:11px 16px;cursor:pointer}.section form button:disabled{opacity:.6}.item,.episode{padding:15px 0;border-top:1px solid #edf1f7}.item h3,.episode h3{margin:0 0 7px;font-size:15px}.item p,.episode p{font-size:13px;margin:5px 0}.item small{font-size:11px;color:#71819c}.episode audio{width:100%;max-width:450px}.episode a{display:block;color:#315a9e;font-size:12px;margin-top:8px}
-      .notificationHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}.notificationHeading h2{display:flex;align-items:center;gap:8px}.notificationHeading button,.notification button{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dbe5f3;color:#203f78;border-radius:5px;padding:8px 10px;cursor:pointer;font-size:11px}.notification{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf1f7}.notification.unread{border-left:3px solid #456fba;padding-left:10px}.notification p{font-size:12px;color:#667794;margin:5px 0}.notification small{font-size:10px;color:#71819c}.unreadCount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#56364f;color:#fff;font:700 11px Arial}
+      .notificationHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}.notificationHeading h2{display:flex;align-items:center;gap:8px}.notificationActions{display:flex;gap:8px;flex-wrap:wrap}.notificationHeading button,.notification button{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dbe5f3;color:#203f78;border-radius:5px;padding:8px 10px;cursor:pointer;font-size:11px}.notification{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf1f7}.notification.unread{border-left:3px solid #456fba;padding-left:10px}.notification p{font-size:12px;color:#667794;margin:5px 0}.notification small{font-size:10px;color:#71819c}.unreadCount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#56364f;color:#fff;font:700 11px Arial}
       @media(max-width:650px){.tiles{grid-template-columns:1fr}.memberHome{padding:0 16px}.notification{align-items:flex-start}.notificationHeading{align-items:flex-start}}
     `}</style>
   </main>;
