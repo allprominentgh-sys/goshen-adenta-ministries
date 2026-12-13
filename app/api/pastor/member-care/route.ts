@@ -27,7 +27,10 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
     const sql = getDb();
-    if (body.kind === "notification" && typeof body.id === "string") {\n      await sql`UPDATE pastoral_notifications SET read_at = NOW() WHERE id = ${body.id}`;\n      return NextResponse.json({ message: "Notification marked as read." });\n    }\n    if (body.kind === "prayer" && typeof body.id === "string" && ["received", "praying", "closed"].includes(body.status)) {
+    if (body.kind === "notification" && typeof body.id === "string") {
+      await sql`UPDATE pastoral_notifications SET read_at = NOW() WHERE id = ${body.id}`;
+      return NextResponse.json({ message: "Notification marked as read." });
+    }\n    if (body.kind === "prayer" && typeof body.id === "string" && ["received", "praying", "closed"].includes(body.status)) {
       await sql`UPDATE member_prayer_requests SET status = ${body.status} WHERE id = ${body.id}`;
       return NextResponse.json({ message: "Prayer request status updated." });
     }
