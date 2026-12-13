@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     const workerId = Number(b.worker_id), payPeriod = period(b.pay_period);
     const base = money(b.base_salary), allowances = money(b.allowances ?? 0), deductions = money(b.deductions ?? 0);
     const status = String(b.status || "draft"), paymentDate = String(b.payment_date || ""), reference = String(b.payment_reference || "").trim(), notes = String(b.notes || "").trim();
-    if (!Number.isSafeInteger(workerId) || workerId < 1 || !payPeriod || base === null || allowances === null || deductions === null || !["draft","approved","paid"].includes(status) || reference.length > 160 || notes.length > 3000 || (paymentDate && !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate))) return NextResponse.json({ error: "Check the worker, pay period, amounts and payment details." }, { status: 400 });
+    if (!Number.isSafeInteger(workerId) || workerId < 1 || !payPeriod || base === null || allowances === null || deductions === null || status !== "draft" || paymentDate || reference || notes.length > 3000) return NextResponse.json({ error: "Check the worker, pay period, amounts and payment details." }, { status: 400 });
     const gross = Math.round((base + allowances) * 100) / 100, net = Math.round((gross - deductions) * 100) / 100;
     if (net < 0) return NextResponse.json({ error: "Deductions cannot exceed gross pay." }, { status: 400 });
     if (status === "paid" && (!paymentDate || !reference)) return NextResponse.json({ error: "A payment date and payment reference are required before marking payroll as paid." }, { status: 400 });
@@ -85,8 +85,14 @@ export async function PATCH(req: NextRequest) {
     const status = String(b.status || ""), paymentDate = String(b.payment_date || ""), reference = String(b.payment_reference || "").trim(), notes = String(b.notes || "").trim();
     if (!Number.isSafeInteger(id) || id < 1 || !["draft","approved","paid"].includes(status) || reference.length > 160 || notes.length > 3000 || (paymentDate && !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)) || (status === "paid" && (!paymentDate || !reference))) return NextResponse.json({ error: "Invalid status or payment details. Paid records require a date and reference." }, { status: 400 });
     const sql = await db();
-    const rows = await sql`UPDATE church_payroll_records SET status=${status},payment_date=${paymentDate || null},payment_reference=${reference || null},notes=${notes || null},updated_at=NOW() WHERE id=${id} RETURNING id`;
-    if (!rows.length) return NextResponse.json({ error: "Payroll record not found." }, { status: 404 });
+    const existing = await sql`SELECT status FROM church_payroll_records WHERE id=${id}`;
+    if (!existing.length) return NextResponse.json({ error: "Payroll record not found." }, { status: 404 });
+    const current = String(existing[0].status);
+    const allowed = current === "draft" ? status === "approved" : current === "approved" ? status === "paid" : false;
+    if (!allowed) return NextResponse.json({ error: "Payroll must move from Draft to Approved, then Approved to Paid. Paid records cannot be reversed." }, { status: 409 });
+    if (status !== "paid" && (paymentDate || reference)) return NextResponse.json({ error: "Payment details can only be recorded when marking payroll as paid." }, { status: 400 });
+    const rows = await sql`UPDATE church_payroll_records SET status=${status},payment_date=${paymentDate || null},payment_reference=${reference || null},notes=${notes || null},updated_at=NOW() WHERE id=${id} AND status=${current} RETURNING id`;
+    if (!rows.length) return NextResponse.json({ error: "Payroll record changed. Refresh and try again." }, { status: 409 });
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("Payroll update failed:", e);
