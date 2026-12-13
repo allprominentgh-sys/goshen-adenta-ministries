@@ -46,12 +46,12 @@ const groups = [
         ready: false,
       },
       {
-        name: "Bookkeeping & budgets",
+        name: "Finance management",
         detail:
-          "Track income and expenses, accounts payable/receivable and annual budgets.",
+          "Record tithes, offerings, donations and other income with financial summaries.",
         icon: FileText,
         href: "/admin/finance",
-        ready: false,
+        ready: true,
       },
       {
         name: "Payroll",
