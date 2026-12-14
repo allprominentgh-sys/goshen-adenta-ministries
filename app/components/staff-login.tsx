@@ -10,13 +10,15 @@ type Props = {
   description: string;
   endpoint: string;
   destination: string;
+  identifierLabel?: string;
 };
 
-export default function StaffLogin({ title, description, endpoint, destination }: Props) {
-  const [email, setEmail] = useState("");
+export default function StaffLogin({ title, description, endpoint, destination, identifierLabel = "Email address" }: Props) {
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const isUsername = identifierLabel.toLowerCase() === "username";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,7 +28,7 @@ export default function StaffLogin({ title, description, endpoint, destination }
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ [isUsername ? "username" : "email"]: identifier, password }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to sign in.");
@@ -48,10 +50,10 @@ export default function StaffLogin({ title, description, endpoint, destination }
         <h1>{title}</h1>
         <p className={styles.description}>{description}</p>
         <form onSubmit={submit}>
-          <label>Email address
-            <input type="email" autoComplete="username" value={email}
-              onChange={event => setEmail(event.target.value)} required maxLength={255}
-              placeholder="Enter your staff email" />
+          <label>{identifierLabel}
+            <input type={isUsername ? "text" : "email"} autoComplete="username" value={identifier}
+              onChange={event => setIdentifier(event.target.value)} required maxLength={255}
+              placeholder={isUsername ? "Enter your username" : "Enter your staff email"} />
           </label>
           <label>Password
             <input type="password" autoComplete="current-password" value={password}
