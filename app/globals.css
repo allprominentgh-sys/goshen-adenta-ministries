@@ -85,3 +85,25 @@ button,input,select,textarea{font-family:var(--church-font)!important}
 .joinUsLink svg{color:var(--gold)}
 .serviceJoin{display:inline-flex;align-items:center;gap:9px;margin-top:13px;padding:11px 15px;background:var(--gold);color:#302632;text-decoration:none;font-size:11px;font-weight:800}
 @media(max-width:650px){.welcomeActions{align-items:flex-start;flex-direction:column;gap:12px}.joinUsLink{padding:12px 15px}}
+
+/* Typography: Blackfold for decorative/script display text; Futura Bold for the rest. */
+:root {
+  --church-font: "Futura Bold", "Futura", "Century Gothic", Arial, sans-serif;
+  --church-display-font: "Blackfold", cursive;
+}
+body,
+body * {
+  font-family: var(--church-font) !important;
+}
+.brand b,
+h1,
+h2,
+.heroVerse,
+.serviceCards h3,
+.eventInfo h3,
+.visitDetails b,
+.bannerContent h3,
+.mediaAuthHeading h1 {
+  font-family: var(--church-display-font) !important;
+  font-weight: 400;
+}
