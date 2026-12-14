@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, CalendarDays, Mail, ShieldCheck, UserRound } from "lucide-react";
-import "./pastor.css";
+import "../pastor.css";
 
 type Profile = {
   id: string;
