@@ -6,8 +6,13 @@ const PUBLIC_PATHS = [
   "/admin/login",
   "/admin/setup",
   "/administration/login",
+  "/pastor/login",
   "/media/login",
   "/member/login",
+  "/api/admin/login",
+  "/api/administration/login",
+  "/api/pastor/login",
+  "/api/media/login",
   "/api/member/register",
   "/api/member/login",
   "/api/member/logout",
@@ -22,24 +27,17 @@ const MEDIA_API_PATHS = [
   "/api/admin/scripture",
   "/api/media/livestream",
 ];
-
 const MEDIA_VIEW_ROLES = ["media", "super_admin"];
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
-  if (
-    PUBLIC_PATHS.includes(path) ||
-    path.startsWith("/api/admin/login") ||
-    path.startsWith("/api/admin/bootstrap") ||
-    path.startsWith("/api/admin/bootstrap/")
-  ) {
+  if (PUBLIC_PATHS.includes(path) || path.startsWith("/api/admin/bootstrap")) {
     return NextResponse.next();
   }
 
   const memberArea = path === "/member" || path.startsWith("/member/") || path.startsWith("/api/member/");
   if (memberArea) {
-    if (PUBLIC_PATHS.includes(path)) return NextResponse.next();
     const memberSession = await readMemberSession(request.cookies.get("goshen_member_session")?.value);
     if (!memberSession) {
       if (path.startsWith("/api/")) return NextResponse.json({ error: "Member authentication required." }, { status: 401 });
@@ -48,92 +46,46 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const session = await readAdminSession(
-    request.cookies.get("goshen_admin_session")?.value
-  );
-
+  const session = await readAdminSession(request.cookies.get("goshen_admin_session")?.value);
   if (!session) {
-    if (path.startsWith("/api/")) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
-    }
-
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     const url = new URL("/admin/login", request.url);
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
 
   const role = session.role;
-
-  const pastorArea =
-    path === "/pastor" ||
-    path.startsWith("/pastor/") ||
-    path.startsWith("/api/pastor/");
-
+  const pastorArea = path === "/pastor" || path.startsWith("/pastor/") || path.startsWith("/api/pastor/");
   if (pastorArea && !["pastor", "super_admin"].includes(role)) {
-    if (path.startsWith("/api/")) {
-      return NextResponse.json({ error: "Not authorised." }, { status: 403 });
-    }
-    return NextResponse.redirect(new URL(
-      role === "media" ? "/media" : "/administration",
-      request.url
-    ));
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "Not authorised." }, { status: 403 });
+    return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "administrator" ? "/administration" : "/admin", request.url));
   }
 
-  const administrationArea =
-    path === "/administration" || path.startsWith("/administration/");
-
+  const administrationArea = path === "/administration" || path.startsWith("/administration/") || path.startsWith("/api/administration/");
   if (administrationArea && !["administrator", "super_admin"].includes(role)) {
-    if (path.startsWith("/api/")) {
-      return NextResponse.json(
-        { error: "Not authorised for Church Administration." },
-        { status: 403 }
-      );
-    }
-    return NextResponse.redirect(new URL(
-      role === "media" ? "/media" : "/admin",
-      request.url
-    ));
+    if (path.startsWith("/api/")) return NextResponse.json({ error: "Not authorised for Church Administration." }, { status: 403 });
+    return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/admin", request.url));
   }
 
   if (path === "/admin" && role !== "super_admin") {
-    return NextResponse.redirect(new URL(
-      role === "media" ? "/media" : "/administration",
-      request.url
-    ));
+    return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/administration", request.url));
   }
 
   const mediaPage = path === "/media" || path.startsWith("/media/");
   if (mediaPage && !MEDIA_VIEW_ROLES.includes(role)) {
-    return NextResponse.redirect(new URL("/administration", request.url));
+    return NextResponse.redirect(new URL(role === "pastor" ? "/pastor" : "/administration", request.url));
   }
 
-  const adminModuleArea =
-    path.startsWith("/admin/") &&
-    path !== "/admin/login" &&
-    path !== "/admin/setup";
-
+  const adminModuleArea = path.startsWith("/admin/") && path !== "/admin/login" && path !== "/admin/setup";
   if (adminModuleArea && role !== "super_admin") {
-    return NextResponse.redirect(new URL(
-      role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/administration",
-      request.url
-    ));
+    return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/administration", request.url));
   }
 
   const adminApi = path.startsWith("/api/admin/");
-  const sharedAdminApi = [
-    "/api/admin/login",
-    "/api/admin/logout",
-    "/api/admin/bootstrap",
-    "/api/admin/first-login",
-  ].includes(path);
-
+  const sharedAdminApi = ["/api/admin/login", "/api/admin/logout", "/api/admin/bootstrap", "/api/admin/first-login"].includes(path);
   if (adminApi && !sharedAdminApi && MEDIA_API_PATHS.includes(path) && !MEDIA_VIEW_ROLES.includes(role)) {
     return NextResponse.json({ error: "This action is reserved for the Media Department." }, { status: 403 });
   }
-
   if (adminApi && !sharedAdminApi && !MEDIA_API_PATHS.includes(path) && role !== "super_admin") {
     return NextResponse.json({ error: "Super Admin access is required for this action." }, { status: 403 });
   }
@@ -151,11 +103,13 @@ export const config = {
     "/admin/:path*",
     "/administration/:path*",
     "/api/admin/:path*",
+    "/administration/:path*",
+    "/api/administration/:path*",
     "/media/:path*",
     "/api/media/:path*",
     "/pastor/:path*",
+    "/api/pastor/:path*",
     "/member/:path*",
     "/api/member/:path*",
-    "/api/pastor/:path*",
   ],
 };
