@@ -1,16 +1,8 @@
+"use client";
 import Link from "next/link";
-
-export default function MemberDevotionalsPage() {
-  return (
-    <main style={{maxWidth:760,margin:"0 auto",padding:"32px 20px",fontFamily:"Arial,sans-serif",color:"#203f78"}}>
-      <Link href="/member" style={{color:"inherit"}}>← Member home</Link>
-      <p style={{letterSpacing:2,fontSize:12,fontWeight:700,marginTop:32}}>GOSHEN MINISTRIES · MEMBER COMMUNITY</p>
-      <h1 style={{fontFamily:"Georgia,serif",fontSize:38}}>Daily Devotionals</h1>
-      <p>Find daily reflections, prayer points and spiritual encouragement from the church.</p>
-      <section style={{marginTop:24,padding:24,background:"#fff",border:"1px solid #dbe5f3",borderRadius:12}}>
-        <h2 style={{fontFamily:"Georgia,serif"}}>Devotional readings</h2>
-        <p>New devotionals will appear here when published.</p>
-      </section>
-    </main>
-  );
+import {useEffect,useState} from "react";
+export default function MemberDevotionalsPage(){
+ const [entries,setEntries]=useState([]),[error,setError]=useState("");
+ useEffect(()=>{fetch("/api/member/devotionals",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load devotionals.");setEntries(d.entries||[]);}).catch(e=>setError(e.message));},[]);
+ return <main style={{maxWidth:760,margin:"0 auto",padding:"32px 20px 56px",fontFamily:"Arial,sans-serif",color:"#203f78"}}><Link href="/member" style={{color:"inherit"}}>← Member home</Link><p style={{letterSpacing:2,fontSize:12,fontWeight:700,marginTop:32}}>GOSHEN MINISTRIES · MEMBER COMMUNITY</p><h1 style={{fontFamily:"Georgia,serif",fontSize:38}}>Daily Devotionals</h1><p>Read reflections and prayers prepared and published by the church.</p>{error&&<p role="alert">{error}</p>}{!error&&entries.length===0&&<section style={{marginTop:24,padding:24,background:"#fff",border:"1px solid #dbe5f3",borderRadius:12}}>No devotionals have been published yet. Please check again later.</section>}{entries.map(entry=><article key={entry.id} style={{marginTop:18,padding:24,background:"#fff",border:"1px solid #dbe5f3",borderRadius:12}}><small>{new Date(entry.devotional_date).toLocaleDateString("en-GB")}</small><h2 style={{fontFamily:"Georgia,serif",fontSize:26}}>{entry.title}</h2><h3 style={{color:"#456fba"}}>{entry.scripture_reference}</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.8}}>{entry.scripture_text}</p>{entry.reflection&&<section><h3>Reflection</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{entry.reflection}</p></section>}{entry.prayer&&<section><h3>Prayer</h3><p style={{whiteSpace:"pre-wrap",lineHeight:1.7}}>{entry.prayer}</p></section>}</article>)}</main>;
 }
