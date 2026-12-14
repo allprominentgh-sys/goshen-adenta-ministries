@@ -101,9 +101,17 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--church-font) !important;
   font-weight: 700 !important;
 }
-/* Decorative cursive is reserved for italic emphasis and scripture accents. */
-em, i, .heroVerse, .heroVerse em, .heroVerse i {
+/* Cursive emphasis: ensure italic phrases override the global formal font rule. */
+body em,
+body i,
+.heroVerse {
   font-family: var(--church-cursive-font) !important;
-  font-style: normal;
-  font-weight: 400;
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+/* The hero's signature phrase must use the cursive face. */
+.heroContent h1 em {
+  font-family: var(--church-cursive-font) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
 }
