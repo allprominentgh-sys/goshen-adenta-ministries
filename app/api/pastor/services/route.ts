@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     if (title.length < 3 || title.length > 180 || !Number.isInteger(day) || day < 0 || day > 6 || !validTime(start) || (end && !validTime(end))) {
       return NextResponse.json({ error: "Enter a service name, valid day and valid start/end times." }, { status: 400 });
     }
-    if (end && end <= start) return NextResponse.json({ error: "The end time must be later than the start time." }, { status: 400 });
+    if (end && end === start) return NextResponse.json({ error: "Start and end times cannot be identical." }, { status: 400 });
     const sql = getDb();
     const rows = await sql`INSERT INTO service_schedules(title,day_of_week,start_time,end_time,venue,description,is_active) VALUES(${title},${day},${start},${end},${String(b.venue || "").trim() || null},${String(b.description || "").trim() || null},${b.is_active !== false}) RETURNING id`;
     return NextResponse.json({ ok: true, id: rows[0]?.id });
