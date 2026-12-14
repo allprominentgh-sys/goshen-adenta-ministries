@@ -11,8 +11,9 @@ export default async function Home(){
  let banners:Banner[]=[]; let gallery:GalleryPhoto[]=[]; let services:ServiceSchedule[]=[];
  try { const sql=getDb(); const [b,g,s]=await Promise.all([
  sql`SELECT id,title,subtitle,image_url,button_label,button_url FROM program_banners WHERE is_published=true AND (starts_at IS NULL OR starts_at<=NOW()) AND (ends_at IS NULL OR ends_at>=NOW()) ORDER BY display_order ASC,created_at DESC LIMIT 5`,
- sql`SELECT id,title,image_url,alt_text,caption FROM church_gallery_photos WHERE is_published=true ORDER BY display_order ASC,created_at DESC LIMIT 12`]);
- banners=b as Banner[]; gallery=g as GalleryPhoto[]; } catch {}
+ sql`SELECT id,title,image_url,alt_text,caption FROM church_gallery_photos WHERE is_published=true ORDER BY display_order ASC,created_at DESC LIMIT 12`,
+ sql`SELECT id,title,day_of_week,start_time::text,end_time::text,venue,description FROM service_schedules WHERE is_active=true ORDER BY day_of_week,start_time,title`]);
+ banners=b as Banner[]; gallery=g as GalleryPhoto[]; services=s as ServiceSchedule[]; } catch {}
  return <main>
 <div className="topbar"><span className="topbarBrand">GOSHEN MINISTRIES, ADENTA BRANCH</span><nav className="topbarLinks" aria-label="Quick links"><a href="#gallery">Church Gallery</a><a href="#live">Live Stream</a><a href="#programs">Church Program</a></nav></div>
 <header className="header"><a className="brand" href="#"><span className="brandmark"><Church size={25}/></span><span><b>GOSHEN MINISTRIES</b><small>ADENTA BRANCH</small></span></a><nav><a href="#about">Our Church</a><a href="#services">Services</a><a href="#live">Watch Live</a><a href="#events">Events</a><a href="#programs">Programmes</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a><a href="/member/login?mode=register">Join Us</a></nav><a className="give" href="#contact">Give / Partner <ArrowRight size={15}/></a><MobileMenu/></header>
