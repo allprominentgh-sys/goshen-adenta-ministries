@@ -86,10 +86,13 @@ button,input,select,textarea{font-family:var(--church-font)!important}
 .serviceJoin{display:inline-flex;align-items:center;gap:9px;margin-top:13px;padding:11px 15px;background:var(--gold);color:#302632;text-decoration:none;font-size:11px;font-weight:800}
 @media(max-width:650px){.welcomeActions{align-items:flex-start;flex-direction:column;gap:12px}.joinUsLink{padding:12px 15px}}
 
-/* Typography: Futura Bold for formal writing; Blackfold only for cursive/italic accents. */
+/* Licensed Google Fonts: Jost (formal geometric sans) + Kaushan Script (brush cursive).
+   Both font families are distributed under the SIL Open Font License 1.1. */
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Kaushan+Script&display=swap');
+
 :root {
-  --church-font: "Futura Bold", "Futura", "Century Gothic", Arial, sans-serif;
-  --church-cursive-font: "Blackfold", cursive;
+  --church-font: "Jost", "Century Gothic", Arial, sans-serif;
+  --church-cursive-font: "Kaushan Script", cursive;
 }
 html, body, body * {
   font-family: var(--church-font) !important;
@@ -98,7 +101,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--church-font) !important;
   font-weight: 700 !important;
 }
-/* Use the decorative font only where the design calls for cursive emphasis. */
+/* Decorative cursive is reserved for italic emphasis and scripture accents. */
 em, i, .heroVerse, .heroVerse em, .heroVerse i {
   font-family: var(--church-cursive-font) !important;
   font-style: normal;
