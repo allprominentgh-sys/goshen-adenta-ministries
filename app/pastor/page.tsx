@@ -3,13 +3,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import "./pastor.css";
 
-type Service = { id:string; title:string; day_of_week:number; start_time:string; end_time:string|null; venue:string|null; description:string|null; is_active:boolean };\ntype Report = { id: string; title: string; report_type: string; status: string; created_at: string };
+type Service = { id:string; title:string; day_of_week:number; start_time:string; end_time:string|null; venue:string|null; description:string|null; is_active:boolean };
+type Report = { id: string; title: string; report_type: string; status: string; created_at: string };
 type AdminReport = { id:number; title:string; report_type:string; summary:string; findings:string|null; recommendations:string|null; status:string; created_at:string; submitted_by_name:string|null; submitted_by_email:string|null; pastor_response:string|null; responded_at:string|null };
 const labels: Record<string,string> = { members_total:"Registered members", active_members:"Members", visitors:"Visitors / new members", active_ministries:"Active ministries", ministry_assignments:"Ministry assignments", events_total:"Events recorded", published_events:"Published events", announcements_total:"Announcements", published_announcements:"Published announcements", sermons_total:"Sermons recorded", published_sermons:"Published sermons", active_services:"Active service schedules", giving_entries:"Giving records", giving_this_month:"Giving this month (GH₵)", giving_this_year:"Giving this year (GH₵)", gallery_photos:"Gallery photos", programme_banners:"Programme banners" };
 const groups = [{title:"People & ministries",keys:["members_total","active_members","visitors","active_ministries","ministry_assignments"]},{title:"Church programmes",keys:["events_total","published_events","announcements_total","published_announcements","sermons_total","published_sermons","active_services"]},{title:"Stewardship & media",keys:["giving_entries","giving_this_month","giving_this_year","gallery_photos","programme_banners"]}];
 export default function PastorPortal() {
  async function signOut(){await fetch("/api/admin/logout",{method:"POST"});window.location.href="/admin/login";}
- const [metrics,setMetrics]=useState<Record<string,number|string>>({});\n const [services,setServices]=useState<Service[]>([]);\n const [editingService,setEditingService]=useState<string|null>(null);
+ const [metrics,setMetrics]=useState<Record<string,number|string>>({});
+ const [services,setServices]=useState<Service[]>([]);
+ const [editingService,setEditingService]=useState<string|null>(null);
  const [submissions,setSubmissions]=useState<Report[]>([]);
  const [adminReports,setAdminReports]=useState<AdminReport[]>([]);
  const [loading,setLoading]=useState(true);
