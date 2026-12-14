@@ -8,29 +8,29 @@ export type StaffRole = "super_admin" | "administrator" | "pastor" | "media";
 export async function handleStaffLogin(request: NextRequest, expectedRole: StaffRole) {
   try {
     const body = await request.json();
-    const email = String(body.email || "").trim().toLowerCase();
+    const identifier = String(expectedRole === "super_admin" ? body.username || "" : body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    if (!email || !password || email.length > 255 || password.length > 200) {
-      return NextResponse.json({ error: "Enter your email and password." }, { status: 400 });
+    if (!identifier || !password || identifier.length > 255 || password.length > 200) {
+      return NextResponse.json({ error: expectedRole === "super_admin" ? "Enter your username and password." : "Enter your email and password." }, { status: 400 });
     }
 
     const sql = getDb();
-    const rows = await sql`SELECT id,full_name,email,password_hash,role,is_active,must_set_password
-      FROM admin_users WHERE lower(email)=${email} LIMIT 1`;
+    const rows = expectedRole === "super_admin"
+      ? await sql`SELECT id,full_name,email,username,password_hash,role,is_active,must_set_password FROM admin_users WHERE lower(username)=${identifier} LIMIT 1`
+      : await sql`SELECT id,full_name,email,username,password_hash,role,is_active,must_set_password FROM admin_users WHERE lower(email)=${identifier} LIMIT 1`;
     const staff = rows[0] as {
-      id: string; full_name: string; email: string; password_hash: string;
+      id: string; full_name: string; email: string; username?: string | null; password_hash: string;
       role: string; is_active: boolean; must_set_password: boolean;
     } | undefined;
 
-    // Do not reveal whether an email belongs to a different workspace.
     if (!staff || !staff.is_active || staff.role !== expectedRole) {
-      return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+      return NextResponse.json({ error: "Username or password is incorrect." }, { status: 401 });
     }
     if (staff.must_set_password) {
       return NextResponse.json({ error: "Complete your first-time password setup before signing in." }, { status: 403 });
     }
     if (!(await bcrypt.compare(password, staff.password_hash))) {
-      return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
+      return NextResponse.json({ error: "Username or password is incorrect." }, { status: 401 });
     }
 
     const token = await createAdminSession({
