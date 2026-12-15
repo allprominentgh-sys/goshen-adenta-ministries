@@ -19,28 +19,28 @@ const oversight = [
   {
     title: "Church Administration",
     description:
-      "Review church administration, finance, membership records, staff and operational activity.",
-    href: "/administration",
+      "Create the authorised Church Administrator account. The administrator operates the Church Administration workspace separately.",
+    href: "/admin/users?role=administrator",
     icon: LayoutDashboard,
   },
   {
     title: "Media Department",
     description:
-      "Review media operations, publishing activity, programme banners and livestream oversight.",
-    href: "/media",
+      "Create the authorised Media account. Media staff operate their own workspace separately.",
+    href: "/admin/users?role=media",
     icon: Radio,
   },
   {
     title: "Pastor Workspace",
     description:
-      "Open the Head Pastor oversight portal, review church-wide reports and pastoral activity.",
-    href: "/pastor",
+      "Create the authorised Pastor account. The pastor operates the Pastor Workspace separately.",
+    href: "/admin/users?role=pastor",
     icon: BookOpen,
   },
   {
     title: "Staff Accounts",
     description:
-      "Review staff accounts, access permissions and authorised account management.",
+      "Create and manage authorised staff accounts and their access permissions.",
     href: "/admin/users",
     icon: Users,
   },
@@ -95,17 +95,17 @@ export default function SuperAdminDashboard() {
           Super Admin overview
         </Link>
 
-        <Link className="sideLink" href="/administration">
+        <Link className="sideLink" href="/admin/users?role=administrator">
           <LayoutDashboard size={17} />
           Church Administration
         </Link>
 
-        <Link className="sideLink" href="/media">
+        <Link className="sideLink" href="/admin/users?role=media">
           <Radio size={17} />
           Media Department
         </Link>
 
-        <Link className="sideLink" href="/pastor">
+        <Link className="sideLink" href="/admin/users?role=pastor">
           <BookOpen size={17} />
           Pastor workspace
         </Link>
@@ -176,8 +176,7 @@ export default function SuperAdminDashboard() {
             </div>
 
             <p>
-              Access the appropriate workspace for oversight and authorised
-              management.
+              These links create department accounts only. They do not open or grant access to department workspaces.
             </p>
           </div>
 
@@ -199,7 +198,7 @@ export default function SuperAdminDashboard() {
 
                   <p>{item.description}</p>
 
-                  <small className="moduleReady">OPEN WORKSPACE</small>
+                  <small className="moduleReady">CREATE DEPARTMENT ACCOUNT</small>
 
                   <ArrowUpRight
                     size={16}
