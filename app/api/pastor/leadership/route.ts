@@ -66,7 +66,8 @@ export async function POST(req: NextRequest) {
     if (body.kind === "meeting") {
       const title=String(body.title||"").trim(),agenda=String(body.agenda||"").trim(),venue=String(body.venue||"").trim();
       const meetingAt=new Date(String(body.meeting_at||""));
-      const attendees=Array.isArray(body.attendees)?[...new Set(body.attendees.map(String))]:[];
+      const attendeeValues: unknown[] = Array.isArray(body.attendees) ? body.attendees : [];
+      const attendees: string[] = [...new Set(attendeeValues.map((id: unknown) => typeof id === "string" ? id.trim() : ""))];
       if(title.length<3||title.length>180||agenda.length>6000||venue.length>200||Number.isNaN(meetingAt.getTime())||!attendees.length||attendees.length>100||attendees.some(id=>! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) return NextResponse.json({error:"Enter a meeting title, valid date/time and at least one authorised attendee."},{status:400});
       const valid=await sql`SELECT id FROM admin_users WHERE id=ANY(${attendees}::uuid[]) AND is_active=true AND role IN ('administrator','media','pastor')`;
       if(valid.length!==attendees.length)return NextResponse.json({error:"All attendees must be active authorised staff accounts."},{status:400});
