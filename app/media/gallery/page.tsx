@@ -55,15 +55,44 @@ export default function MediaGalleryPage() {
     setNotice("");
     setError("");
     try {
+      if (!selectedFile) throw new Error("Choose a photograph to upload.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
+        throw new Error("Only JPG, PNG and WebP images are accepted.");
+      }
+      if (selectedFile.size > 10 * 1024 * 1024) {
+        throw new Error("The photograph must be 10 MB or smaller.");
+      }
+
+      const signResponse = await fetch("/api/media/gallery/sign", { method: "POST" });
+      const signData = await signResponse.json();
+      if (!signResponse.ok) throw new Error(signData.error || "Unable to prepare secure upload.");
+
+      const uploadBody = new FormData();
+      uploadBody.append("file", selectedFile);
+      uploadBody.append("api_key", signData.apiKey);
+      uploadBody.append("timestamp", String(signData.timestamp));
+      uploadBody.append("folder", signData.folder);
+      uploadBody.append("signature", signData.signature);
+
+      const cloudinaryResponse = await fetch(
+        `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
+        { method: "POST", body: uploadBody }
+      );
+      const cloudinaryData = await cloudinaryResponse.json();
+      if (!cloudinaryResponse.ok || !cloudinaryData.secure_url) {
+        throw new Error(cloudinaryData.error?.message || "Cloudinary image upload failed.");
+      }
+
       const response = await fetch("/api/media/gallery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, image_url: imageUrl }),
+        body: JSON.stringify({ ...form, image_url: cloudinaryData.secure_url }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save photograph.");
       setNotice("Photograph saved to the church gallery.");
       setForm(emptyPhoto);
+      setSelectedFile(null);
       await loadPhotos();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to save photograph.");
@@ -123,9 +152,21 @@ export default function MediaGalleryPage() {
             <label>Album / service title
               <input required value={form.title || ""} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Sunday worship service" />
             </label>
-            <label>Image URL (HTTPS)
-              <input required type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
+            <label>Photograph (JPG, PNG or WebP; max 10 MB)
+              <input
+                required
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={e => setSelectedFile(e.target.files?.[0] || null)}
+              />
             </label>
+            {previewUrl && (
+              <div className="uploadPreview">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="Selected photograph preview" />
+                <span>{selectedFile?.name}</span>
+              </div>
+            )}
             <label>Image description
               <input value={form.alt_text || ""} onChange={e => setForm({ ...form, alt_text: e.target.value })} placeholder="Describe what is shown" />
             </label>
