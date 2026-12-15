@@ -1,32 +1,28 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createHash } from "node:crypto";
 import { readAdminSession, adminCookieName } from "@/lib/auth";
+import { createGalleryObjectKey, presignGalleryObject } from "@/lib/neon-gallery-storage";
 
 export const runtime = "nodejs";
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
     const session = await readAdminSession(cookieStore.get(adminCookieName)?.value);
     if (!session || session.role !== "media") {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
-
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    const apiKey = process.env.CLOUDINARY_API_KEY;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    if (!cloudName || !apiKey || !apiSecret) {
-      return NextResponse.json({ error: "Cloudinary is not configured. Add the three Cloudinary environment variables in Vercel." }, { status: 503 });
+    const body = await req.json();
+    const filename = String(body.filename || "");
+    const contentType = String(body.contentType || "");
+    if (!/\.(jpe?g|png|webp)$/i.test(filename) || !["image/jpeg","image/png","image/webp"].includes(contentType)) {
+      return NextResponse.json({ error: "Only JPG, PNG and WebP images are accepted." }, { status: 400 });
     }
-
-    const timestamp = Math.floor(Date.now() / 1000).toString();
-    const folder = "goshen-adenta/gallery";
-    const toSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
-    const signature = createHash("sha1").update(toSign).digest("hex");
-    return NextResponse.json({ cloudName, apiKey, timestamp, folder, signature });
+    const key = createGalleryObjectKey(filename);
+    const signed = presignGalleryObject("PUT", key, contentType);
+    return NextResponse.json({ uploadUrl: signed.url, key, contentType });
   } catch (error) {
-    console.error("Gallery upload signature:", error);
-    return NextResponse.json({ error: "Unable to prepare secure image upload." }, { status: 500 });
+    console.error("Neon gallery upload signing:", error);
+    return NextResponse.json({ error: "Unable to prepare secure Neon upload." }, { status: 500 });
   }
 }
