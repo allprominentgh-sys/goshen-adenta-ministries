@@ -22,6 +22,15 @@ export default function MediaGalleryPage() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  useEffect(() => {
+    if (!selectedFile) { setPreviewUrl(""); return; }
+    const url = URL.createObjectURL(selectedFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
 
   async function loadPhotos() {
     setLoading(true);
@@ -49,7 +58,7 @@ export default function MediaGalleryPage() {
       const response = await fetch("/api/media/gallery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, image_url: imageUrl }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save photograph.");
@@ -109,7 +118,7 @@ export default function MediaGalleryPage() {
 
       <div className="galleryLayout">
         <section className="panel uploadPanel">
-          <div className="panelHeading"><ImagePlus size={19} /><div><h2>Add a photograph</h2><p>Enter an image URL and its details.</p></div></div>
+          <div className="panelHeading"><ImagePlus size={19} /><div><h2>Add a photograph</h2><p>Choose a photograph and add its details.</p></div></div>
           <form onSubmit={publishPhoto} className="galleryForm">
             <label>Album / service title
               <input required value={form.title || ""} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Sunday worship service" />
@@ -129,7 +138,7 @@ export default function MediaGalleryPage() {
             </label>
             <button className="primaryButton" disabled={busy}>{busy ? "Saving..." : "Save photograph"}</button>
           </form>
-          <p className="uploadHint">Use a publicly accessible HTTPS image URL. Direct file uploads and album creation will be added after the church storage destination is confirmed.</p>
+          <p className="uploadHint">Images are uploaded securely to the church Cloudinary folder. Maximum file size: 10 MB. Only JPG, PNG and WebP images are accepted.</p>
         </section>
 
         <section className="panel libraryPanel">
@@ -184,7 +193,7 @@ export default function MediaGalleryPage() {
         .galleryForm input:focus,.galleryForm textarea:focus{border-color:#41915c;box-shadow:0 0 0 3px #41915c18}
         .publishToggle{display:flex!important;grid-template-columns:18px 1fr;align-items:center;gap:9px!important;font-weight:500!important}
         .primaryButton{border:0;border-radius:9px;background:#176b3a;color:white;padding:12px;font-weight:700;cursor:pointer}.primaryButton:disabled{opacity:.6}
-        .uploadHint{font-size:11px;line-height:1.6;color:#829287;margin:15px 0 0}
+        .uploadPreview{border:1px solid #dce9df;border-radius:10px;overflow:hidden;background:#f4f8f4}.uploadPreview img{display:block;width:100%;max-height:220px;object-fit:contain}.uploadPreview span{display:block;padding:8px 10px;font-size:11px;color:#52705a}.galleryForm input[type=file]{width:100%;font-size:12px}.uploadHint{font-size:11px;line-height:1.6;color:#829287;margin:15px 0 0}
         .libraryHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
         .refreshButton{display:flex;align-items:center;gap:7px;background:#f0f7f1;border:1px solid #dce9df;color:#28623b;padding:8px 11px;border-radius:8px;font-size:12px;cursor:pointer}
         .emptyState{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#7b9080;font-size:12px}.emptyState strong{color:#355d40;font-size:14px}
