@@ -13,12 +13,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
 
-    const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const suppliedType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const filenameHeader = req.headers.get("x-gallery-filename") || "photograph.jpg";
     let filename = "photograph.jpg";
     try { filename = decodeURIComponent(filenameHeader); } catch { filename = "photograph.jpg"; }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
-      return NextResponse.json({ error: "Only JPG, PNG and WebP images are accepted." }, { status: 400 });
+    const extension = filename.toLowerCase().split(".").pop() || "";
+    const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+    const contentType = mimeByExtension[extension];
+    if (!contentType || (suppliedType && suppliedType !== contentType && suppliedType !== "application/octet-stream" && suppliedType !== "image/pjpeg")) {
+      return NextResponse.json({ error: "Only JPG, JPEG, PNG and WebP images are accepted." }, { status: 400 });
     }
     const bytes = await req.arrayBuffer();
     if (bytes.byteLength === 0 || bytes.byteLength > 10 * 1024 * 1024) {
