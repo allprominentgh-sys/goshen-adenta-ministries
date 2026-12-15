@@ -9,7 +9,7 @@ export async function POST() {
   try {
     const cookieStore = await cookies();
     const session = readAdminSession(cookieStore.get(adminCookieName)?.value);
-    if (!session || !["media", "super_admin"].includes(session.role)) {
+    if (!session || session.role !== "media") {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
 
