@@ -63,11 +63,13 @@ export default function MediaGalleryPage() {
         throw new Error("The photograph must be 10 MB or smaller.");
       }
 
-      const uploadForm = new FormData();
-      uploadForm.append("file", selectedFile);
       const uploadResponse = await fetch("/api/media/gallery/sign", {
         method: "POST",
-        body: uploadForm,
+        headers: {
+          "Content-Type": selectedFile.type,
+          "X-Gallery-Filename": encodeURIComponent(selectedFile.name),
+        },
+        body: selectedFile,
       });
       const uploadData = await uploadResponse.json();
       if (!uploadResponse.ok || !uploadData.key) {
