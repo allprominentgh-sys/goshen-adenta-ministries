@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const alt = String(body.alt_text || title).trim();
 
     if (!title) return NextResponse.json({ error: "Album or service title is required." }, { status: 400 });
-    if (!/^https:\/\//i.test(image)) return NextResponse.json({ error: "Enter a valid HTTPS image URL." }, { status: 400 });
+    if (!image.startsWith("neon:") || image.length <= 5) return NextResponse.json({ error: "A valid Neon Gallery object key is required." }, { status: 400 });
 
     const sql = getDb();
     await sql`INSERT INTO church_gallery_photos (title, image_url, alt_text, caption, is_published) VALUES (${title}, ${image}, ${alt || null}, ${caption || null}, ${Boolean(body.is_published)})`;
