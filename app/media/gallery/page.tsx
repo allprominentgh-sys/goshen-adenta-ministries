@@ -60,22 +60,25 @@ export default function MediaGalleryPage() {
       const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
       const uploadMime = mimeByExtension[extension];
       if (!uploadMime) throw new Error("Only JPG, JPEG, PNG and WebP images are accepted.");
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        throw new Error("The photograph must be 10 MB or smaller.");
+      if (selectedFile.size > 100 * 1024 * 1024) {
+        throw new Error("The photograph must be 100 MB or smaller.");
       }
 
       const uploadResponse = await fetch("/api/media/gallery/sign", {
         method: "POST",
-        headers: {
-          "Content-Type": uploadMime,
-          "X-Gallery-Filename": encodeURIComponent(selectedFile.name),
-        },
-        body: selectedFile,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: selectedFile.name, contentType: uploadMime, size: selectedFile.size }),
       });
       const uploadData = await uploadResponse.json();
-      if (!uploadResponse.ok || !uploadData.key) {
-        throw new Error(uploadData.error || "Unable to upload photograph to Neon Storage.");
+      if (!uploadResponse.ok || !uploadData.key || !uploadData.uploadUrl) {
+        throw new Error(uploadData.error || "Unable to prepare photograph upload.");
       }
+      const storageResponse = await fetch(uploadData.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": uploadMime },
+        body: selectedFile,
+      });
+      if (!storageResponse.ok) throw new Error("Neon Storage could not save the photograph. Please retry.");
       const imageKey = `neon:${uploadData.key}`;
 
       const response = await fetch("/api/media/gallery", {
@@ -147,7 +150,7 @@ export default function MediaGalleryPage() {
             <label>Album / service title
               <input required value={form.title || ""} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Sunday worship service" />
             </label>
-            <label>Photograph (JPG, PNG or WebP; max 10 MB)
+            <label>Photograph (JPG, JPEG, PNG or WebP; max 100 MB)
               <input
                 required
                 type="file"
@@ -174,7 +177,7 @@ export default function MediaGalleryPage() {
             </label>
             <button className="primaryButton" disabled={busy}>{busy ? "Saving..." : "Save photograph"}</button>
           </form>
-          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Maximum file size: 10 MB. Only JPG, PNG and WebP images are accepted.</p>
+          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Maximum file size: 100 MB. Only JPG, JPEG, PNG and WebP images are accepted.</p>
         </section>
 
         <section className="panel libraryPanel">
