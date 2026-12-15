@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const cookieStore = await cookies();
-    const session = readAdminSession(cookieStore.get(adminCookieName)?.value);
+    const session = await readAdminSession(cookieStore.get(adminCookieName)?.value);
     if (!session || session.role !== "media") {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
