@@ -13,24 +13,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
 
-    const form = await req.formData();
-    const file = form.get("file");
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "Choose a photograph to upload." }, { status: 400 });
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    const contentType = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const filenameHeader = req.headers.get("x-gallery-filename") || "photograph.jpg";
+    let filename = "photograph.jpg";
+    try { filename = decodeURIComponent(filenameHeader); } catch { filename = "photograph.jpg"; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
       return NextResponse.json({ error: "Only JPG, PNG and WebP images are accepted." }, { status: 400 });
     }
-    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+    const bytes = await req.arrayBuffer();
+    if (bytes.byteLength === 0 || bytes.byteLength > 10 * 1024 * 1024) {
       return NextResponse.json({ error: "The photograph must be between 1 byte and 10 MB." }, { status: 400 });
     }
 
-    const key = createGalleryObjectKey(file.name);
-    const signed = presignGalleryObject("PUT", key, file.type);
+    const key = createGalleryObjectKey(filename);
+    const signed = presignGalleryObject("PUT", key, contentType);
     const upload = await fetch(signed.url, {
       method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: await file.arrayBuffer(),
+      headers: { "Content-Type": contentType },
+      body: bytes,
       cache: "no-store",
     });
     if (!upload.ok) {
