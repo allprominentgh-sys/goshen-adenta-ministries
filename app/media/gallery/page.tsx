@@ -56,9 +56,10 @@ export default function MediaGalleryPage() {
     setError("");
     try {
       if (!selectedFile) throw new Error("Choose a photograph to upload.");
-      if (!["image/jpeg", "image/png", "image/webp"].includes(selectedFile.type)) {
-        throw new Error("Only JPG, PNG and WebP images are accepted.");
-      }
+      const extension = selectedFile.name.toLowerCase().split(".").pop() || "";
+      const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+      const uploadMime = mimeByExtension[extension];
+      if (!uploadMime) throw new Error("Only JPG, JPEG, PNG and WebP images are accepted.");
       if (selectedFile.size > 10 * 1024 * 1024) {
         throw new Error("The photograph must be 10 MB or smaller.");
       }
@@ -66,7 +67,7 @@ export default function MediaGalleryPage() {
       const uploadResponse = await fetch("/api/media/gallery/sign", {
         method: "POST",
         headers: {
-          "Content-Type": selectedFile.type,
+          "Content-Type": uploadMime,
           "X-Gallery-Filename": encodeURIComponent(selectedFile.name),
         },
         body: selectedFile,
