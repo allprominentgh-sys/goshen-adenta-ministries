@@ -115,3 +115,39 @@ body i,
   font-style: normal !important;
   font-weight: 400 !important;
 }
+
+
+/* Media workspace layout repair */
+.mediaPage{min-height:100vh;background:#f4f8f4;color:#183c27;padding:0 5%;font-family:inherit}
+.mediaPage .mediaHeader{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #dce9df}
+.mediaPage .mediaBrand{display:flex;align-items:center;gap:12px;color:#174b2c;text-decoration:none}
+.mediaPage .mediaBrandIcon{width:43px;height:43px;border-radius:12px;background:#176b3a;color:white;display:grid;place-items:center}
+.mediaPage .mediaBrand strong,.mediaPage .mediaBrand small{display:block}
+.mediaPage .mediaBrand small{font-size:9px;letter-spacing:1.2px;margin-top:3px}
+.mediaPage .mediaNav{display:flex;align-items:center;gap:20px}
+.mediaPage .mediaWebsite{display:flex;align-items:center;gap:7px;color:#28623b;text-decoration:none;font-size:13px;font-weight:600}
+.mediaPage .mediaLogout{display:flex;align-items:center;gap:7px;border:1px solid #d5e3d8;background:white;color:#315b3d;padding:10px 13px;border-radius:9px;cursor:pointer}
+.mediaPage .mediaHero{margin-top:35px;padding:42px 5%;border-radius:20px;background:linear-gradient(115deg,#124b2b,#217447);color:white;display:flex;justify-content:space-between;align-items:center;gap:24px;overflow:hidden}
+.mediaPage .mediaHero>div:first-child{max-width:650px}
+.mediaPage .mediaEyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:#b8e4c5}
+.mediaPage .mediaHero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:15px 0;color:white}
+.mediaPage .mediaHero h1 em{color:#a8e3b8;font-style:normal}
+.mediaPage .mediaHero p{max-width:570px;line-height:1.7;color:#e0f0e4;font-size:14px}
+.mediaPage .mediaHeroIcon{width:130px;height:130px;border-radius:50%;background:#ffffff17;display:grid;place-items:center;color:#c5efd0;flex-shrink:0}
+.mediaPage .mediaModules{padding:42px 0 55px}
+.mediaPage .mediaSectionHeading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:12px}
+.mediaPage .mediaSectionLabel{font-size:10px;letter-spacing:1.8px;color:#668b70;font-weight:800}
+.mediaPage .mediaSectionHeading h2{font-size:25px;margin:7px 0 0;color:#56364f}
+.mediaPage .mediaCount{font-size:11px;font-weight:800;color:#39734c;background:#e2f0e5;padding:8px 11px;border-radius:20px}
+.mediaPage .mediaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.mediaPage a.mediaCard,.mediaPage .mediaCard{display:flex;flex-direction:column;min-width:0;min-height:225px;padding:22px;border:1px solid #dce9df;border-radius:15px;background:#fff;text-decoration:none!important;color:#183c27!important;transition:transform .18s,border-color .18s,box-shadow .18s}
+.mediaPage .mediaCard:hover{transform:translateY(-3px);border-color:#68a77c;box-shadow:0 12px 28px #14532d17}
+.mediaPage .mediaCardTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;color:#71947d}
+.mediaPage .mediaCardIcon{width:46px;height:46px;display:grid;place-items:center;background:#e7f4e9;color:#247343;border-radius:12px}
+.mediaPage .mediaCardLabel{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#71947d}
+.mediaPage .mediaCard h3{font-size:19px;line-height:1.3;margin:8px 0;color:#183c27}
+.mediaPage .mediaCard p{font-size:13px;line-height:1.6;color:#687d6e;margin:0 0 16px}
+.mediaPage .mediaOpen{margin-top:auto;color:#267343;font-weight:700;font-size:12px}
+.mediaPage .mediaFooter{border-top:1px solid #dce9df;padding:20px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#718778;font-size:11px}
+@media(max-width:700px){.mediaPage{padding:0 18px}.mediaPage .mediaHeader{min-height:72px}.mediaPage .mediaWebsite{font-size:0;gap:0}.mediaPage .mediaWebsite svg{width:19px;height:19px}.mediaPage .mediaNav{gap:12px}.mediaPage .mediaHero{padding:30px 24px}.mediaPage .mediaHeroIcon{display:none}.mediaPage .mediaHero p{font-size:13px}.mediaPage .mediaSectionHeading h2{font-size:21px}.mediaPage .mediaGrid{grid-template-columns:1fr;gap:14px}.mediaPage .mediaCard{min-height:190px;padding:19px}}
+@media(min-width:701px) and (max-width:1050px){.mediaPage .mediaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
