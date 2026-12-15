@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import { readAdminSession, adminCookieName } from "@/lib/auth";
+import { isNeonGalleryKey, presignGalleryObject } from "@/lib/neon-gallery-storage";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,13 @@ export async function GET() {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
     const sql = getDb();
-    const photos = await sql`SELECT * FROM church_gallery_photos`;
+    const rows = await sql`SELECT * FROM church_gallery_photos`;
+    const photos = await Promise.all(rows.map(async (photo: { image_url: string }) => {
+      if (!isNeonGalleryKey(photo.image_url)) return photo;
+      const key = photo.image_url.slice(5);
+      const signed = presignGalleryObject("GET", key);
+      return { ...photo, image_url: signed.url };
+    }));
     return NextResponse.json({ photos });
   } catch (error) {
     console.error("Media gallery GET:", error);
