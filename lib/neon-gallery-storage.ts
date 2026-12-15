@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 const endpoint = () => {
   const value = process.env.AWS_ENDPOINT_URL_S3;
@@ -17,7 +17,6 @@ const credentials = () => {
   if (!accessKeyId || !secretAccessKey) throw new Error("Neon Object Storage credentials are not configured.");
   return { accessKeyId, secretAccessKey, region };
 };
-const sha256 = (value: string) => createHmac("sha256", "").update(value).digest("hex");
 const hmac = (key: Buffer | string, value: string) => createHmac("sha256", key).update(value).digest();
 const enc = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
@@ -46,7 +45,7 @@ export function presignGalleryObject(method: "PUT" | "GET", key: string, content
   const canonicalHeaders = `host:${host}\n`;
   const payloadHash = "UNSIGNED-PAYLOAD";
   const canonicalRequest = [method,path,query,canonicalHeaders,"host",payloadHash].join("\n");
-  const stringToSign = ["AWS4-HMAC-SHA256",amzDate,scope,createHmac("sha256","").update(canonicalRequest).digest("hex")].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256",amzDate,scope,createHash("sha256").update(canonicalRequest).digest("hex")].join("\n");
   const kDate = hmac("AWS4"+secretAccessKey,date);
   const kRegion = hmac(kDate,region);
   const kService = hmac(kRegion,"s3");
