@@ -4,7 +4,7 @@ import { createHash } from "crypto";
 import { getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
-const ALLOWED_ROLES = ["administrator", "media", "pastor"];
+const ALLOWED_ROLES = ["super_admin", "administrator", "media", "pastor"];
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
     const tokenHash = createHash("sha256").update(code).digest("hex");
     const db = getDb();
-    const rows = await db`SELECT id, role FROM admin_users WHERE lower(email)=${email} AND role IN ('administrator','media','pastor') AND is_active=true AND must_set_password=true AND setup_token_hash=${tokenHash} AND setup_token_expires_at>NOW() LIMIT 1`;
+    const rows = await db`SELECT id, role FROM admin_users WHERE lower(email)=${email} AND role IN ('super_admin','administrator','media','pastor') AND is_active=true AND must_set_password=true AND setup_token_hash=${tokenHash} AND setup_token_expires_at>NOW() LIMIT 1`;
     if (!rows.length) return NextResponse.json({ error: "Setup code is invalid or expired. Ask the Super Admin for a new account setup." }, { status: 400 });
     const passwordHash = await bcrypt.hash(password, 12);
     const updated = await db`UPDATE admin_users SET password_hash=${passwordHash},must_set_password=false,setup_token_hash=NULL,setup_token_expires_at=NULL,updated_at=NOW() WHERE id=${rows[0].id} AND must_set_password=true AND setup_token_hash=${tokenHash} RETURNING id`;
