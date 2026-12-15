@@ -63,30 +63,27 @@ export default function MediaGalleryPage() {
         throw new Error("The photograph must be 10 MB or smaller.");
       }
 
-      const signResponse = await fetch("/api/media/gallery/sign", { method: "POST" });
+      const signResponse = await fetch("/api/media/gallery/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: selectedFile.name, contentType: selectedFile.type }),
+      });
       const signData = await signResponse.json();
-      if (!signResponse.ok) throw new Error(signData.error || "Unable to prepare secure upload.");
+      if (!signResponse.ok) throw new Error(signData.error || "Unable to prepare secure Neon upload.");
 
-      const uploadBody = new FormData();
-      uploadBody.append("file", selectedFile);
-      uploadBody.append("api_key", signData.apiKey);
-      uploadBody.append("timestamp", String(signData.timestamp));
-      uploadBody.append("folder", signData.folder);
-      uploadBody.append("signature", signData.signature);
+      const uploadResponse = await fetch(signData.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": selectedFile.type },
+        body: selectedFile,
+      });
+      if (!uploadResponse.ok) throw new Error("Neon Storage rejected the photograph upload.");
 
-      const cloudinaryResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
-        { method: "POST", body: uploadBody }
-      );
-      const cloudinaryData = await cloudinaryResponse.json();
-      if (!cloudinaryResponse.ok || !cloudinaryData.secure_url) {
-        throw new Error(cloudinaryData.error?.message || "Cloudinary image upload failed.");
-      }
+      const imageKey = `neon:${signData.key}`;
 
       const response = await fetch("/api/media/gallery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, image_url: cloudinaryData.secure_url }),
+        body: JSON.stringify({ ...form, image_url: imageKey }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save photograph.");
@@ -179,7 +176,7 @@ export default function MediaGalleryPage() {
             </label>
             <button className="primaryButton" disabled={busy}>{busy ? "Saving..." : "Save photograph"}</button>
           </form>
-          <p className="uploadHint">Images are uploaded securely to the church Cloudinary folder. Maximum file size: 10 MB. Only JPG, PNG and WebP images are accepted.</p>
+          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Maximum file size: 10 MB. Only JPG, PNG and WebP images are accepted.</p>
         </section>
 
         <section className="panel libraryPanel">
