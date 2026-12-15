@@ -63,22 +63,17 @@ export default function MediaGalleryPage() {
         throw new Error("The photograph must be 10 MB or smaller.");
       }
 
-      const signResponse = await fetch("/api/media/gallery/sign", {
+      const uploadForm = new FormData();
+      uploadForm.append("file", selectedFile);
+      const uploadResponse = await fetch("/api/media/gallery/sign", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: selectedFile.name, contentType: selectedFile.type }),
+        body: uploadForm,
       });
-      const signData = await signResponse.json();
-      if (!signResponse.ok) throw new Error(signData.error || "Unable to prepare secure Neon upload.");
-
-      const uploadResponse = await fetch(signData.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": selectedFile.type },
-        body: selectedFile,
-      });
-      if (!uploadResponse.ok) throw new Error("Neon Storage rejected the photograph upload.");
-
-      const imageKey = `neon:${signData.key}`;
+      const uploadData = await uploadResponse.json();
+      if (!uploadResponse.ok || !uploadData.key) {
+        throw new Error(uploadData.error || "Unable to upload photograph to Neon Storage.");
+      }
+      const imageKey = `neon:${uploadData.key}`;
 
       const response = await fetch("/api/media/gallery", {
         method: "POST",
