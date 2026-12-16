@@ -151,3 +151,40 @@ body i,
 .mediaPage .mediaFooter{border-top:1px solid #dce9df;padding:20px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#718778;font-size:11px}
 @media(max-width:700px){.mediaPage{padding:0 18px}.mediaPage .mediaHeader{min-height:72px}.mediaPage .mediaWebsite{font-size:0;gap:0}.mediaPage .mediaWebsite svg{width:19px;height:19px}.mediaPage .mediaNav{gap:12px}.mediaPage .mediaHero{padding:30px 24px}.mediaPage .mediaHeroIcon{display:none}.mediaPage .mediaHero p{font-size:13px}.mediaPage .mediaSectionHeading h2{font-size:21px}.mediaPage .mediaGrid{grid-template-columns:1fr;gap:14px}.mediaPage .mediaCard{min-height:190px;padding:19px}}
 @media(min-width:701px) and (max-width:1050px){.mediaPage .mediaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Homepage Scripture readability: give the hero verse enough size, contrast and breathing room. */
+.heroVerse{
+  max-width:560px;
+  margin-top:44px;
+  padding:16px 18px;
+  background:rgba(28,19,30,.34);
+  border-left:2px solid var(--gold);
+  color:#fff8f1;
+  font-family:var(--church-font)!important;
+  font-style:normal!important;
+  font-size:17px;
+  font-weight:500;
+  line-height:1.75;
+  letter-spacing:.1px;
+}
+.heroVerse b{
+  display:block;
+  margin-top:10px;
+  color:#e3c48f;
+  font-family:var(--church-font)!important;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2.2px;
+  line-height:1.5;
+}
+@media(max-width:650px){
+  .heroVerse{
+    max-width:100%;
+    margin-top:38px;
+    padding:15px 16px;
+    font-size:16px;
+    line-height:1.8;
+  }
+  .heroVerse b{font-size:11px;letter-spacing:2px}
+}
