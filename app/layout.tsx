@@ -26,4 +26,30 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
 };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body>{children}</body></html>; }
+const churchStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Church",
+  name: "Goshen Ministries, Adenta Branch",
+  url: "https://goshenmin-adenta.com/",
+  description: "A Christian church community in Adenta, Greater Accra, Ghana, welcoming people to worship, grow in faith and fellowship.",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Adenta",
+    addressRegion: "Greater Accra",
+    addressCountry: "GH",
+  },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(churchStructuredData).replace(/</g, "\\u003c") }}
+        />
+        {children}
+      </body>
+    </html>
+  );
+}
