@@ -188,3 +188,40 @@ body i,
   }
   .heroVerse b{font-size:11px;letter-spacing:2px}
 }
+
+
+/* Dynamic daily Scripture displayed in the homepage hero. */
+.heroVerseLabel{
+  display:block;
+  margin-bottom:8px;
+  color:#e3c48f;
+  font:800 10px 'DM Sans',sans-serif;
+  letter-spacing:2.2px;
+}
+.heroVerseTitle{
+  display:block;
+  margin-bottom:7px;
+  color:#fff8f1;
+  font:600 17px 'DM Sans',sans-serif;
+  letter-spacing:.1px;
+}
+.heroVerseText{
+  display:block;
+  color:#fff8f1;
+  font:500 16px/1.8 'DM Sans',sans-serif;
+  font-style:normal;
+  white-space:pre-line;
+}
+.heroVerse b{
+  display:block;
+  margin-top:10px;
+  color:#e3c48f;
+  font:800 11px 'DM Sans',sans-serif;
+  letter-spacing:1.8px;
+}
+@media(max-width:650px){
+  .heroVerse{margin-top:36px;padding:15px 16px;font-size:16px;line-height:1.8}
+  .heroVerseTitle{font-size:16px}
+  .heroVerseText{font-size:15px;line-height:1.75}
+  .heroVerse b{font-size:10px;letter-spacing:1.5px}
+}
