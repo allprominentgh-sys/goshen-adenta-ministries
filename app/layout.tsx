@@ -1,4 +1,29 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = { title: "Goshen Ministries, Adenta Branch", description: "Goshen Ministries, Adenta Branch — a place of worship, hope and transformation." };
+const siteUrl = "https://goshenmin-adenta.com";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Goshen Ministries, Adenta | Church in Adenta, Accra, Ghana",
+    template: "%s | Goshen Ministries, Adenta",
+  },
+  description: "Welcome to Goshen Ministries, Adenta Branch in Greater Accra, Ghana. Find our worship services, church programmes, live stream and community activities.",
+  applicationName: "Goshen Ministries, Adenta Branch",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Goshen Ministries, Adenta Branch",
+    title: "Goshen Ministries, Adenta | Church in Adenta, Accra, Ghana",
+    description: "A place to belong, grow in faith and worship together. Explore services, programmes and the Goshen Adenta church community.",
+    locale: "en_GH",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Goshen Ministries, Adenta",
+    description: "Worship, grow in faith and connect with Goshen Ministries, Adenta Branch in Accra, Ghana.",
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+};
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body>{children}</body></html>; }
