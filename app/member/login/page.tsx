@@ -25,7 +25,12 @@ export default function MemberLoginPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Please try again.");
-      if (tab === "signin") { window.location.replace("/member"); return; }
+      if (tab === "signin") {
+        const requested = new URLSearchParams(window.location.search).get("next");
+        const safeNext = requested && requested.startsWith("/member/") && !requested.startsWith("//") ? requested : "/member";
+        window.location.replace(safeNext);
+        return;
+      }
       setMessage(data.message || "Registration received."); setTab("signin"); setPassword(""); setRepeatPassword("");
     } catch(err) { setError(err instanceof Error ? err.message : "Something went wrong."); }
     finally { setBusy(false); }
