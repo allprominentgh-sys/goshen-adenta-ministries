@@ -12,7 +12,7 @@ async function getSession() {
 }
 
 function canManage(role?: string) {
-  return role === "media";
+  return role === "media" || role === "super_admin";
 }
 
 export async function GET() {
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session || !canManage(session.role)) {
-      return NextResponse.json({ error: "Only Media Department staff can publish gallery photographs." }, { status: 403 });
+      return NextResponse.json({ error: "Media Department or Super Admin access is required to publish gallery photographs." }, { status: 403 });
     }
 
     const body = await req.json();
@@ -65,7 +65,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session || !canManage(session.role)) {
-      return NextResponse.json({ error: "Only Media Department staff can change gallery publishing status." }, { status: 403 });
+      return NextResponse.json({ error: "Media Department or Super Admin access is required to change gallery publishing status." }, { status: 403 });
     }
 
     const body = await req.json();
