@@ -9,11 +9,17 @@ export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
     const session = await readAdminSession(cookieStore.get(adminCookieName)?.value);
-    if (!session || session.role !== "media") {
+    if (!session || !["media", "super_admin"].includes(session.role)) {
       return NextResponse.json({ error: "Not authorised." }, { status: 403 });
     }
 
-    const body = await req.json();
+    if (!req.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+      return NextResponse.json({ error: "Send upload details as JSON. The image file is uploaded separately." }, { status: 415 });
+    }
+    let body: { filename?: unknown; contentType?: unknown; size?: unknown };
+    try { body = await req.json(); } catch {
+      return NextResponse.json({ error: "Upload details are invalid. Please select the photograph again." }, { status: 400 });
+    }
     const filename = typeof body.filename === "string" ? body.filename : "photograph.jpg";
     const contentType = typeof body.contentType === "string" ? body.contentType : "";
     const size = Number(body.size);
