@@ -8,6 +8,8 @@ on:
       - "package.json"
       - "capacitor.config.ts"
       - ".github/workflows/android-apk.yml"
+      - "resources/icon.svg"
+      - "scripts/generate-android-icons.mjs"
 
 permissions:
   contents: read
@@ -35,6 +37,9 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Generate Goshen launcher icons
+        run: node scripts/generate-android-icons.mjs
 
       - name: Sync Capacitor
         run: npx cap sync android
