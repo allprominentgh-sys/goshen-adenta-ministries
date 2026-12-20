@@ -42,7 +42,7 @@ export function presignGalleryObject(method: "PUT" | "GET", key: string, content
     "X-Amz-SignedHeaders":"host"
   };
   const query = Object.entries(params).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${enc(k)}=${enc(v)}`).join("&");
-  const canonicalHeaders = `host:${host}\n`;
+  const canonicalHeaders = `host:${host}`;
   const payloadHash = "UNSIGNED-PAYLOAD";
   const canonicalRequest = [method,path,query,canonicalHeaders,"host",payloadHash].join("\n");
   const stringToSign = ["AWS4-HMAC-SHA256",amzDate,scope,createHash("sha256").update(canonicalRequest).digest("hex")].join("\n");
