@@ -13,6 +13,8 @@ on:
       - "app/layout.tsx"
       - "scripts/generate-android-icons.mjs"
       - "app/member/mobile-app/**"
+      - "app/member/profile/**"
+      - "app/api/member/profile/**"
 
 permissions:
   contents: read
