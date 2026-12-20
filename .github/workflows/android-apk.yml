@@ -9,6 +9,8 @@ on:
       - "capacitor.config.ts"
       - ".github/workflows/android-apk.yml"
       - "resources/icon.svg"
+      - "resources/icon-foreground.svg"
+      - "app/layout.tsx"
       - "scripts/generate-android-icons.mjs"
       - "app/member/mobile-app/**"
 
