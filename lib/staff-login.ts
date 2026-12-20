@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getDb } from "@/lib/db";
 import { adminCookieName, createAdminSession } from "@/lib/auth";
+import { adminActivityCookieName, ADMIN_IDLE_TIMEOUT_SECONDS, createActivityToken } from "@/lib/session-activity";
 
 export type StaffRole = "super_admin" | "administrator" | "pastor" | "media";
 
@@ -40,6 +41,10 @@ export async function handleStaffLogin(request: NextRequest, expectedRole: Staff
     response.cookies.set(adminCookieName, token, {
       httpOnly: true, secure: process.env.NODE_ENV === "production",
       sameSite: "lax", path: "/", maxAge: 60 * 60 * 8,
+    });
+    response.cookies.set(adminActivityCookieName, await createActivityToken("admin", ADMIN_IDLE_TIMEOUT_SECONDS), {
+      httpOnly: true, secure: process.env.NODE_ENV === "production",
+      sameSite: "lax", path: "/", maxAge: ADMIN_IDLE_TIMEOUT_SECONDS,
     });
     await sql`UPDATE admin_users SET last_login_at=NOW() WHERE id=${staff.id}`;
     return response;
