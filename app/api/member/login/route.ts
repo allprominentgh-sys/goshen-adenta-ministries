@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getDb } from "@/lib/db";
 import { createMemberSession, memberCookieName } from "@/lib/member-auth";
+import { memberActivityCookieName, MEMBER_IDLE_TIMEOUT_SECONDS, createActivityToken } from "@/lib/session-activity";
 export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   try {
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
     const token = await createMemberSession({ sub: member.id, name, email: member.email, phone: member.phone });
     const response = NextResponse.json({ ok: true, name });
     response.cookies.set(memberCookieName, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
+    response.cookies.set(memberActivityCookieName, await createActivityToken("member", MEMBER_IDLE_TIMEOUT_SECONDS), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: MEMBER_IDLE_TIMEOUT_SECONDS });
     await sql`UPDATE members SET last_login_at=NOW() WHERE id=${member.id}`;
     return response;
   } catch (error) {
