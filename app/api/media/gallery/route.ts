@@ -23,12 +23,7 @@ export async function GET() {
     }
     const sql = getDb();
     const rows = await sql`SELECT * FROM church_gallery_photos`;
-    const photos = await Promise.all(rows.map(async (photo) => {
-      if (!isNeonGalleryKey(photo.image_url)) return photo;
-      const key = photo.image_url.slice(5);
-      const signed = presignGalleryObject("GET", key);
-      return { ...photo, image_url: signed.url };
-    }));
+    const photos = rows.map((photo) => ({ ...photo, image_url: `/api/gallery/image/${photo.id}` }));
     return NextResponse.json({ photos });
   } catch (error) {
     console.error("Media gallery GET:", error);
