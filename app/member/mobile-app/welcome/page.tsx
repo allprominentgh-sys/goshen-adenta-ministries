@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Church, Dove, ArrowRight } from "lucide-react";
+import { Church, ArrowRight } from "lucide-react";
 
 export default function GoshenWelcomePage() {
   return <main className="welcome">
