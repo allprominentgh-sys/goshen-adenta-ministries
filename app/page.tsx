@@ -2,7 +2,6 @@ import { ArrowRight, Clock3, Facebook, Instagram, MapPin, PlayCircle, Youtube, H
 import MobileMenu from "@/app/components/MobileMenu";
 import ProgramBannerCarousel from "@/app/components/ProgramBannerCarousel";
 import { getDb } from "@/lib/db";
-import { isNeonGalleryKey, presignGalleryObject } from "@/lib/neon-gallery-storage";
 type ServiceSchedule={id:string;title:string;day_of_week:number;start_time:string;end_time:string|null;venue:string|null;description:string|null};
 const channel = process.env.NEXT_PUBLIC_YOUTUBE_CHANNEL_ID;
 const liveId = process.env.NEXT_PUBLIC_YOUTUBE_LIVE_VIDEO_ID;
@@ -18,7 +17,7 @@ export default async function Home(){
  sql`SELECT id,title,subtitle,image_url,button_label,button_url FROM program_banners WHERE is_published=true AND (starts_at IS NULL OR starts_at<=NOW()) AND (ends_at IS NULL OR ends_at>=NOW()) ORDER BY display_order ASC,created_at DESC LIMIT 5`,
  sql`SELECT id,title,image_url,alt_text,caption FROM church_gallery_photos WHERE is_published=true ORDER BY display_order ASC,created_at DESC LIMIT 12`,
  sql`SELECT id,title,day_of_week,start_time::text,end_time::text,venue,description FROM service_schedules WHERE is_active=true ORDER BY day_of_week,start_time,title`]);
- banners=b as Banner[]; try { const scripture=await sql`SELECT title,reference,translation,scripture_text,scripture_date::text FROM pastor_daily_scriptures WHERE status='ready_for_media' AND scripture_date<=CURRENT_DATE ORDER BY scripture_date DESC,updated_at DESC LIMIT 1`; dailyScripture=(scripture as DailyScripture[])[0]||null; } catch { dailyScripture=null; } gallery=await Promise.all((g as GalleryPhoto[]).map(async photo=>{if(!isNeonGalleryKey(photo.image_url))return photo;const signed=presignGalleryObject("GET",photo.image_url.slice(5));return {...photo,image_url:signed.url};})); services=s as ServiceSchedule[]; } catch {}
+ banners=b as Banner[]; try { const scripture=await sql`SELECT title,reference,translation,scripture_text,scripture_date::text FROM pastor_daily_scriptures WHERE status='ready_for_media' AND scripture_date<=CURRENT_DATE ORDER BY scripture_date DESC,updated_at DESC LIMIT 1`; dailyScripture=(scripture as DailyScripture[])[0]||null; } catch { dailyScripture=null; } gallery=(g as GalleryPhoto[]).map(photo=>({...photo,image_url:`/api/gallery/image/${photo.id}`})); services=s as ServiceSchedule[]; } catch {}
  return <main>
 <div className="topbar"><span className="topbarBrand">GOSHEN MINISTRIES, ADENTA BRANCH</span><nav className="topbarLinks" aria-label="Quick links"><a href="#gallery">Church Gallery</a><a href="#live">Live Stream</a><a href="#programs">Church Program</a></nav></div>
 <header className="header"><a className="brand" href="#"><span className="brandmark"><Church size={25}/></span><span><b>GOSHEN MINISTRIES</b><small>ADENTA BRANCH</small></span></a><nav><a href="#about">Our Church</a><a href="#services">Services</a><a href="#live">Watch Live</a><a href="#events">Events</a><a href="#programs">Programmes</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a><a href="/member/login?mode=register">Join Us</a></nav><a className="give" href="#contact">Give / Partner <ArrowRight size={15}/></a><MobileMenu/></header>
