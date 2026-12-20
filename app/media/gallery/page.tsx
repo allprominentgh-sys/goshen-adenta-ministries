@@ -22,15 +22,14 @@ export default function MediaGalleryPage() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState("");
 
   useEffect(() => {
-    if (!selectedFile) { setPreviewUrl(""); return; }
-    const url = URL.createObjectURL(selectedFile);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [selectedFile]);
+    const urls = selectedFiles.map(file => URL.createObjectURL(file));
+    setPreviewUrl(urls.join("|"));
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, [selectedFiles]);
 
   async function loadPhotos() {
     setLoading(true);
@@ -54,49 +53,52 @@ export default function MediaGalleryPage() {
     setBusy(true);
     setNotice("");
     setError("");
+    const failedFiles: File[] = [];
+    const failures: string[] = [];
+    let uploaded = 0;
     try {
-      if (!selectedFile) throw new Error("Choose a photograph to upload.");
-      const extension = selectedFile.name.toLowerCase().split(".").pop() || "";
-      const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
-      const uploadMime = mimeByExtension[extension];
-      if (!uploadMime) throw new Error("Only JPG, JPEG, PNG and WebP images are accepted.");
-      if (selectedFile.size > 100 * 1024 * 1024) {
-        throw new Error("The photograph must be 100 MB or smaller.");
+      if (selectedFiles.length === 0) throw new Error("Choose at least one photograph to upload.");
+      if (!String(form.title || "").trim()) throw new Error("Album or service title is required.");
+      for (const file of selectedFiles) {
+        try {
+          const extension = file.name.toLowerCase().split(".").pop() || "";
+          const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+          const uploadMime = mimeByExtension[extension];
+          if (!uploadMime) throw new Error("Unsupported format. Use JPG, JPEG, PNG or WebP.");
+          if (file.size <= 0 || file.size > 100 * 1024 * 1024) throw new Error("File must be larger than 0 bytes and no more than 100 MB.");
+          const uploadResponse = await fetch("/api/media/gallery/sign", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, contentType: uploadMime, size: file.size }),
+          });
+          const uploadData = await uploadResponse.json().catch(() => ({}));
+          if (!uploadResponse.ok || !uploadData.key || !uploadData.uploadUrl) throw new Error(uploadData.error || "Could not prepare upload (HTTP " + uploadResponse.status + ").");
+          const storageResponse = await fetch(uploadData.uploadUrl, { method: "PUT", headers: { "Content-Type": uploadMime }, body: file });
+          if (!storageResponse.ok) {
+            const storageMessage = await storageResponse.text().catch(() => "");
+            throw new Error("Neon Storage rejected the file (HTTP " + storageResponse.status + ")" + (storageMessage ? ": " + storageMessage.slice(0, 180) : "") + ".");
+          }
+          const response = await fetch("/api/media/gallery", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...form, image_url: "neon:" + uploadData.key }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "Could not save gallery record (HTTP " + response.status + ").");
+          uploaded += 1;
+        } catch (fileError) {
+          failedFiles.push(file);
+          failures.push(file.name + ": " + (fileError instanceof Error ? fileError.message : "Upload failed"));
+        }
       }
-
-      const uploadResponse = await fetch("/api/media/gallery/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: selectedFile.name, contentType: uploadMime, size: selectedFile.size }),
-      });
-      const uploadData = await uploadResponse.json();
-      if (!uploadResponse.ok || !uploadData.key || !uploadData.uploadUrl) {
-        throw new Error(uploadData.error || "Unable to prepare photograph upload.");
+      setSelectedFiles(failedFiles);
+      if (uploaded > 0) {
+        setNotice(uploaded + " photograph" + (uploaded === 1 ? "" : "s") + " saved to the church gallery.");
+        await loadPhotos();
       }
-      const storageResponse = await fetch(uploadData.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": uploadMime },
-        body: selectedFile,
-      });
-      if (!storageResponse.ok) throw new Error("Neon Storage could not save the photograph. Please retry.");
-      const imageKey = `neon:${uploadData.key}`;
-
-      const response = await fetch("/api/media/gallery", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, image_url: imageKey }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to save photograph.");
-      setNotice("Photograph saved to the church gallery.");
-      setForm(emptyPhoto);
-      setSelectedFile(null);
-      await loadPhotos();
+      if (failures.length > 0) setError("Some photographs could not be uploaded:\n" + failures.join("\n"));
+      if (failedFiles.length === 0) setForm(emptyPhoto);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save photograph.");
-    } finally {
-      setBusy(false);
-    }
+      setError(err instanceof Error ? err.message : "Unable to upload photographs.");
+    } finally { setBusy(false); }
   }
 
   async function setPublished(photo: Photo, published: boolean) {
@@ -154,15 +156,20 @@ export default function MediaGalleryPage() {
               <input
                 required
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={e => setSelectedFile(e.target.files?.[0] || null)}
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                multiple
+                onChange={e => setSelectedFiles(Array.from(e.target.files || []))}
               />
             </label>
-            {previewUrl && (
-              <div className="uploadPreview">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="Selected photograph preview" />
-                <span>{selectedFile?.name}</span>
+            {selectedFiles.length > 0 && (
+              <div className="uploadPreviewList">
+                {selectedFiles.map((file, index) => (
+                  <div className="uploadPreview" key={file.name + index}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={previewUrl.split("|")[index] || ""} alt={file.name} />
+                    <span>{file.name} · {(file.size / (1024 * 1024)).toFixed(1)} MB</span>
+                  </div>
+                ))}
               </div>
             )}
             <label>Image description
@@ -177,7 +184,7 @@ export default function MediaGalleryPage() {
             </label>
             <button className="primaryButton" disabled={busy}>{busy ? "Saving..." : "Save photograph"}</button>
           </form>
-          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Maximum file size: 100 MB. Only JPG, JPEG, PNG and WebP images are accepted.</p>
+          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Select multiple photographs together. Each file can be up to 100 MB. Only JPG, JPEG, PNG and WebP images are accepted.</p>
         </section>
 
         <section className="panel libraryPanel">
@@ -232,7 +239,7 @@ export default function MediaGalleryPage() {
         .galleryForm input:focus,.galleryForm textarea:focus{border-color:#41915c;box-shadow:0 0 0 3px #41915c18}
         .publishToggle{display:flex!important;grid-template-columns:18px 1fr;align-items:center;gap:9px!important;font-weight:500!important}
         .primaryButton{border:0;border-radius:9px;background:#176b3a;color:white;padding:12px;font-weight:700;cursor:pointer}.primaryButton:disabled{opacity:.6}
-        .uploadPreview{border:1px solid #dce9df;border-radius:10px;overflow:hidden;background:#f4f8f4}.uploadPreview img{display:block;width:100%;max-height:220px;object-fit:contain}.uploadPreview span{display:block;padding:8px 10px;font-size:11px;color:#52705a}.galleryForm input[type=file]{width:100%;font-size:12px}.uploadHint{font-size:11px;line-height:1.6;color:#829287;margin:15px 0 0}
+        .uploadPreviewList{display:grid;gap:9px}.uploadPreview{border:1px solid #dce9df;border-radius:10px;overflow:hidden;background:#f4f8f4}.uploadPreview img{display:block;width:100%;max-height:220px;object-fit:contain}.uploadPreview span{display:block;padding:8px 10px;font-size:11px;color:#52705a}.galleryForm input[type=file]{width:100%;font-size:12px}.uploadHint{font-size:11px;line-height:1.6;color:#829287;margin:15px 0 0}
         .libraryHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
         .refreshButton{display:flex;align-items:center;gap:7px;background:#f0f7f1;border:1px solid #dce9df;color:#28623b;padding:8px 11px;border-radius:8px;font-size:12px;cursor:pointer}
         .emptyState{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#7b9080;font-size:12px}.emptyState strong{color:#355d40;font-size:14px}
