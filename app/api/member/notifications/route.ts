@@ -24,6 +24,11 @@ async function ensureTable() {
     push_sent_at TIMESTAMPTZ,
     UNIQUE(member_id, source_key)
   )`;
+  // Upgrade older installations where the table existed before source_key was introduced.
+  await sql`ALTER TABLE member_notifications ADD COLUMN IF NOT EXISTS source_key TEXT`;
+  await sql`UPDATE member_notifications SET source_key = 'legacy:' || id::text WHERE source_key IS NULL OR source_key = ''`;
+  await sql`ALTER TABLE member_notifications ALTER COLUMN source_key SET NOT NULL`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS member_notifications_member_source_key_uidx ON member_notifications(member_id, source_key)`;
   await sql`ALTER TABLE member_notifications ADD COLUMN IF NOT EXISTS push_sent_at TIMESTAMPTZ`;
   await sql`CREATE INDEX IF NOT EXISTS member_notifications_member_idx ON member_notifications(member_id, created_at DESC)`;
   await sql`CREATE TABLE IF NOT EXISTS media_radio_settings (id INTEGER PRIMARY KEY, station_name TEXT NOT NULL DEFAULT 'Goshen Online Radio', stream_url TEXT, tagline TEXT, is_on_air BOOLEAN NOT NULL DEFAULT FALSE, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
