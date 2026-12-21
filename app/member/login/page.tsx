@@ -55,6 +55,7 @@ export default function MemberLoginPage() {
         {tab==="signin" && <label>Email address or phone number<input required value={identifier} onChange={e=>setIdentifier(e.target.value)} autoComplete="username"/></label>}
         <label>{tab==="register"?"Create password":"Password"}<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={tab==="signin"?"current-password":"new-password"}/></label>
         {tab==="register" && <label>Repeat password<input type="password" required minLength={8} value={repeatPassword} onChange={e=>setRepeatPassword(e.target.value)} autoComplete="new-password"/></label>}
+        {tab==="signin" && <div className="forgotLink"><Link href="/member/forgot-password">Forgot password?</Link></div>}
         {error && <div className="memberError" role="alert">{error}</div>}
         {message && <div className="memberSuccess" role="status">{message}</div>}
         <button className="memberSubmit" disabled={busy}>{busy?"Please wait…":tab==="signin"?"Sign in to member portal":"Create member account"} <span>→</span></button>
@@ -83,7 +84,7 @@ export default function MemberLoginPage() {
       .memberSubmit{width:100%;display:flex;justify-content:center;align-items:center;gap:20px;background:var(--member-plum);color:#fff;border:1px solid var(--member-plum);border-radius:2px;padding:17px 16px;font-weight:700;font-size:14px;cursor:pointer;margin-top:5px;transition:background .18s,border-color .18s}
       .memberSubmit:hover{background:var(--member-plum-dark);border-color:var(--member-plum-dark)}.memberSubmit:disabled{opacity:.65;cursor:wait}
       .memberError,.memberSuccess{padding:12px 14px;font-size:13px;line-height:1.5;border-radius:2px}.memberError{background:#fbefed;color:#963e38;border:1px solid #f0d5d1}.memberSuccess{background:#edf4ed;color:#35613e;border:1px solid #d8e8d9}
-      .memberFoot{display:flex;align-items:flex-start;gap:11px;margin:25px 0 0;color:#857985;font-size:12px;line-height:1.7}.memberFoot svg{flex-shrink:0;margin-top:2px;color:var(--member-gold)}
+      .forgotLink{display:flex;justify-content:flex-end;margin-top:-7px}.forgotLink a{font-size:12px;font-weight:700;color:var(--member-mauve);text-decoration:none}.forgotLink a:hover{text-decoration:underline}.memberFoot{display:flex;align-items:flex-start;gap:11px;margin:25px 0 0;color:#857985;font-size:12px;line-height:1.7}.memberFoot svg{flex-shrink:0;margin-top:2px;color:var(--member-gold)}
       @media(max-width:600px){.memberAuth{padding:20px 14px 34px}.memberBrand{margin:8px 0 34px}.brandIcon{width:48px;height:48px}.memberBrand b{font-size:15px;letter-spacing:.8px}.memberBrand small{font-size:8px;letter-spacing:2px}.memberCard{padding:27px 20px 25px}.memberEyebrow{font-size:10px;letter-spacing:2.4px}.memberCard h1{font-size:clamp(34px,9vw,43px);margin:22px 0 12px}.memberCard>p{font-size:14px;margin-bottom:25px}.memberTabs button{font-size:13px;gap:8px;padding:15px 5px}.memberForm{gap:16px}.memberForm input{min-height:50px}.memberSubmit{padding:16px 12px}.memberFoot{font-size:11px}}
       @media(prefers-reduced-motion:reduce){.memberTabs button,.memberForm input,.memberSubmit{transition:none}}
     `}</style>
