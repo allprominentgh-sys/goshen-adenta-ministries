@@ -15,6 +15,11 @@ on:
       - "app/member/mobile-app/**"
       - "app/member/profile/**"
       - "app/api/member/profile/**"
+      - "app/api/member/forgot-password/**"
+      - "app/api/member/reset-password/**"
+      - "app/member/login/**"
+      - "app/member/forgot-password/**"
+      - "app/member/reset-password/**"
 
 permissions:
   contents: read
