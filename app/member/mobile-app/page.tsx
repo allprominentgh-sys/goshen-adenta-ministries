@@ -28,7 +28,7 @@ export default function GoshenMobileAppPage(){
  if(!data)return <main className="loading">Opening secure welcome screen…</main>;
  const name=data.member?.name?.trim()||"Member";const firstName=name.split(/\s+/)[0];const event=data.events?.[0];
  return <main className="app">
-  <section className="appHeroSection"><div className="building"><Church size={150}/></div><header><a className="appBrand" href="/member/mobile-app"><span className="crest"><Church size={21}/></span><span><b>GOSHEN</b><small>INTERNATIONAL MINISTRIES · ADENTA</small></span></a><div className="tools"><a href="/member#notifications" aria-label="Notifications" className="bell"><Bell/>{unread>0&&<i/>}</a><button onClick={signOut} aria-label="Sign out"><LogOut/></button></div></header>
+  <section className="appHeroSection"><div className="building"><Church size={150}/></div><header><a className="appBrand" href="/member/mobile-app"><span className="crest"><Church size={21}/></span><span><b>GOSHEN</b><small>INTERNATIONAL MINISTRIES · ADENTA</small></span></a><div className="tools"><a href="/member/mobile-app/notifications" aria-label="Notifications" className="bell"><Bell/>{unread>0&&<i/>}</a><button onClick={signOut} aria-label="Sign out"><LogOut/></button></div></header>
    <div className="memberGreeting"><span className="avatar">{firstName.slice(0,1).toUpperCase()}</span><div><small>GOOD DAY,</small><h1>{firstName}</h1><p>Welcome to your church family</p></div></div>
   </section>
   <section className="content"><div className="grid">{shortcuts.map(({title,Icon,href})=><a key={title} href={href} className="tile"><Icon/><b>{title}</b></a>)}</div>
