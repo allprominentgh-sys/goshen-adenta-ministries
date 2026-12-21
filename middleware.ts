@@ -9,7 +9,9 @@ import {
 
 const PUBLIC_PATHS = [
   "/admin/login", "/admin/setup", "/administration/login", "/pastor/login",
-  "/media/login", "/member/login", "/api/admin/login", "/api/administration/login",
+  "/media/login", "/member/login", "/member/forgot-password", "/member/reset-password",
+  "/api/member/forgot-password", "/api/member/reset-password",
+  "/api/admin/login", "/api/administration/login",
   "/api/pastor/login", "/api/media/login", "/api/member/register", "/api/member/login",
   "/api/member/logout", "/api/admin/first-login", "/staff/first-login",
 ];
