@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
-type Worker={id:number;full_name:string;worker_type:string;department:string;position_title:string;phone:string|null;email:string|null;start_date:string|null;status:string;notes:string|null};
-type Form={full_name:string;worker_type:string;department:string;position_title:string;phone:string;email:string;start_date:string;status:string;notes:string};
-const empty:Form={full_name:"",worker_type:"staff",department:"",position_title:"",phone:"",email:"",start_date:"",status:"active",notes:""};
+type Worker={id:number;full_name:string;worker_type:string;department:string;position_title:string;phone:string|null;email:string|null;start_date:string|null;status:string;notes:string|null;show_in_member_directory:boolean};
+type Form={full_name:string;worker_type:string;department:string;position_title:string;phone:string;email:string;start_date:string;status:string;notes:string;show_in_member_directory:boolean};
+const empty:Form={full_name:"",worker_type:"staff",department:"",position_title:"",phone:"",email:"",start_date:"",status:"active",notes:"",show_in_member_directory:false};
 const input:React.CSSProperties={width:"100%",padding:11,border:"1px solid #ded2d9",borderRadius:8,boxSizing:"border-box",font:"inherit",background:"#fff"};
 const panel:React.CSSProperties={background:"#fff",border:"1px solid #e7dcdf",borderRadius:14,padding:20};
 const label:React.CSSProperties={display:"grid",gap:6,fontWeight:650,fontSize:14};
@@ -14,7 +14,7 @@ export default function WorkerRecordsPage(){
  useEffect(()=>{load();},[]);
  const filtered=useMemo(()=>workers.filter(w=>(kind==="all"||w.worker_type===kind)&&(status==="all"||w.status===status)&&[w.full_name,w.department,w.position_title,w.email||"",w.phone||""].join(" ").toLowerCase().includes(search.toLowerCase())),[workers,kind,status,search]);
  function set(k:keyof Form,v:string){setForm(f=>({...f,[k]:v}));}
- function startEdit(w:Worker){setEditing(w.id);setForm({full_name:w.full_name,worker_type:w.worker_type,department:w.department,position_title:w.position_title,phone:w.phone||"",email:w.email||"",start_date:w.start_date?.slice(0,10)||"",status:w.status,notes:w.notes||""});}
+ function startEdit(w:Worker){setEditing(w.id);setForm({full_name:w.full_name,worker_type:w.worker_type,department:w.department,position_title:w.position_title,phone:w.phone||"",email:w.email||"",start_date:w.start_date?.slice(0,10)||"",status:w.status,notes:w.notes||"",show_in_member_directory:w.show_in_member_directory});}
  async function save(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setMessage("");try{const r=await fetch("/api/administration/hr",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editing?{...form,id:editing}:form)});const d=await r.json();if(!r.ok)throw Error(d.error||"Could not save record");setMessage(editing?"Worker record updated.":"Worker record created.");setForm(empty);setEditing(null);await load();}catch(e){setError(e instanceof Error?e.message:"Could not save record");}finally{setBusy(false);}}
  const stats=[["Total workers",workers.length],["Active",workers.filter(w=>w.status==="active").length],["Staff",workers.filter(w=>w.worker_type==="staff").length],["Volunteers",workers.filter(w=>w.worker_type==="volunteer").length]];
  return <main style={{minHeight:"100vh",background:"#f7f3f1",color:"#2b1b29",padding:"26px max(18px,5vw)"}}>
@@ -31,6 +31,8 @@ export default function WorkerRecordsPage(){
  <label style={label}>Email<input type="email" maxLength={254} value={form.email} onChange={e=>set("email",e.target.value)} style={input}/></label>
  <label style={label}>Start date<input type="date" value={form.start_date} onChange={e=>set("start_date",e.target.value)} style={input}/></label>
  <label style={label}>Status<select value={form.status} onChange={e=>set("status",e.target.value)} style={input}><option value="active">Active</option><option value="on_leave">On leave</option><option value="inactive">Inactive</option></select></label>
+ <label style={{...label,display:"flex",alignItems:"center",gap:9}}><input type="checkbox" checked={form.show_in_member_directory} onChange={e=>set("show_in_member_directory",String(e.target.checked))}/> Show in member directory</label>
+ <p style={{fontSize:12,color:"#806d79",margin:0}}>Only active personnel with this option enabled will appear to signed-in members. No photos or contact details are published.</p>
  <label style={label}>Administrative notes<textarea rows={3} maxLength={3000} value={form.notes} onChange={e=>set("notes",e.target.value)} style={input}/></label>
  <div style={{display:"flex",gap:8}}><button disabled={busy} style={btn}>{busy?"Saving…":editing?"Update worker":"Save worker"}</button>{editing&&<button type="button" onClick={()=>{setEditing(null);setForm(empty);}} style={{...btn,background:"#786b74"}}>Cancel</button>}</div></form>
  {error&&<p role="alert" style={{color:"#a33b2b"}}>{error}</p>}{message&&<p role="status" style={{color:"#26734b"}}>{message}</p>}</article>
