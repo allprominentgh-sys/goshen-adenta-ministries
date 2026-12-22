@@ -41,7 +41,7 @@ export default function GoshenMobileAppPage(){
       <div className="bannerShade"/><div className="eventContent"><span className="tag">{i===0?"FEATURED":"UPCOMING"}</span><h2>{banner.title}</h2>{banner.subtitle&&<p>{banner.subtitle}</p>}<a href={banner.button_url||"/member/community#upcoming-events"}>{banner.button_label||"View programme"} <ChevronRight/></a></div>
      </article>):<article className="featuredServiceCard"><div className="sun"/><div className="eventContent"><span className="tag">UPCOMING</span><h2>{event?.title||"Sunday Worship Service"}</h2><p><CalendarDays/>{event?new Date(event.starts_at).toLocaleDateString("en-GH",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"Join us this Sunday"}</p><p><Church/>{event?.venue||"Goshen Ministries · Adenta"}</p><a href="/member/community#upcoming-events">View programme <ChevronRight/></a></div></article>}
    </section>
-   <div className="section gallerySection"><div><small>MEMORIES & FELLOWSHIP</small><h2>Church Gallery</h2></div><a href="/media/gallery">View all</a></div>
+   <div className="section gallerySection"><div><small>MEMORIES & FELLOWSHIP</small><h2>Church Gallery</h2></div><a href="/member/mobile-app/media">View all</a></div>
    {homeContent.photos?.length?<div className="galleryGrid">{homeContent.photos.slice(0,6).map(photo=><a className="galleryPhoto" href="/media/gallery" key={photo.id}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={photo.image_url} alt={photo.alt_text||photo.title||"Church gallery photograph"}/><span>{photo.title||"Church moments"}</span>
