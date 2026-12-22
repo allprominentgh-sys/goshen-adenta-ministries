@@ -18,11 +18,11 @@ const shortcuts=[
 ];
 export default function GoshenMobileAppPage(){
  const router=useRouter();const [data,setData]=useState<MemberData|null>(null);const [loading,setLoading]=useState(true);const [unread,setUnread]=useState(0);
- useEffect(()=>{let active=true;Promise.all([
+ useEffect(()=>{let active=true;
   fetch("/api/member/me",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Please sign in.");if(active){setData(d);setLoading(false);}}).catch(()=>{if(active)router.replace("/member/mobile-app/welcome");});
-  // Load alerts after the dashboard is visible so slow notification delivery cannot block startup.
   fetch("/api/member/notifications",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setUnread(d.unread||0);}).catch(()=>{});
- return()=>{active=false;};},[router]);
+  return()=>{active=false;};
+ },[router]);
  async function signOut(){await fetch("/api/member/logout",{method:"POST"});router.replace("/member/mobile-app/welcome");}
  if(loading)return <main className="loading"><Church size={38}/><p>Opening Goshen Ministries…</p></main>;
  if(!data)return <main className="loading">Opening secure welcome screen…</main>;
