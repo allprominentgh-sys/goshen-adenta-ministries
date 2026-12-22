@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Megaphone, CalendarDays, Video, HandHeart, Users, UserRound, Grid2X2, Church, ChevronRight, LogOut, PlayCircle, HeartHandshake, Image as ImageIcon } from "lucide-react";
 
-type HomeContent={banners?:{id:number|string;title:string;subtitle?:string|null;image_url:string;button_label?:string|null;button_url?:string|null;starts_at?:string|null}[];photos?:{id:number|string;title?:string;alt_text?:string;caption?:string;image_url:string}[]};\ntype MemberData={member?:{name?:string};announcements?:{id:string;title:string;body:string}[];events?:{id:string;title:string;starts_at:string;venue?:string}[];episodes?:{id:string;title:string;speaker?:string;description?:string;audio_url?:string;external_url?:string}[]};
+type HomeContent={banners?:{id:number|string;title:string;subtitle?:string|null;image_url:string;button_label?:string|null;button_url?:string|null;starts_at?:string|null}[];photos?:{id:number|string;title?:string;alt_text?:string;caption?:string;image_url:string}[]};
+type MemberData={member?:{name?:string};announcements?:{id:string;title:string;body:string}[];events?:{id:string;title:string;starts_at:string;venue?:string}[];episodes?:{id:string;title:string;speaker?:string;description?:string;audio_url?:string;external_url?:string}[]};
 const shortcuts=[
  {title:"Announcements",Icon:Megaphone,href:"/member/community#church-updates"},
  {title:"Events & Programmes",Icon:CalendarDays,href:"/member/community#upcoming-events"},
@@ -21,7 +22,8 @@ export default function GoshenMobileAppPage(){
  const router=useRouter();const [data,setData]=useState<MemberData|null>(null);const [loading,setLoading]=useState(true);const [unread,setUnread]=useState(0);const [showMore,setShowMore]=useState(false);const [homeContent,setHomeContent]=useState<HomeContent>({});
  useEffect(()=>{let active=true;
   fetch("/api/member/me",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Please sign in.");if(active){setData(d);setLoading(false);}}).catch(()=>{if(active)router.replace("/member/mobile-app/welcome");});
-  fetch("/api/member/home-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setHomeContent(d);}).catch(()=>{});\n  fetch("/api/member/notifications",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setUnread(d.unread||0);}).catch(()=>{});
+  fetch("/api/member/home-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setHomeContent(d);}).catch(()=>{});
+  fetch("/api/member/notifications",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(active&&d)setUnread(d.unread||0);}).catch(()=>{});
   return()=>{active=false;};
  },[router]);
  async function signOut(){await fetch("/api/member/logout",{method:"POST"});router.replace("/member/mobile-app/welcome");}
