@@ -27,7 +27,7 @@ export default function MemberLoginPage() {
       if (!response.ok) throw new Error(data.error || "Please try again.");
       if (tab === "signin") {
         const requested = new URLSearchParams(window.location.search).get("next");
-        const safeNext = requested && requested.startsWith("/member/") && !requested.startsWith("//") ? requested : "/member";
+        const safeNext = requested && requested.startsWith("/member/") && !requested.startsWith("//") ? requested : "/member/mobile-app";
         window.location.replace(safeNext);
         return;
       }
