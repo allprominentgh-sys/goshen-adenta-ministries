@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Megaphone, CalendarDays, Video, HandHeart, Users, ClipboardCheck, UserRound, Grid2X2, Church, ChevronRight, LogOut, PlayCircle, HeartHandshake } from "lucide-react";
+import { Bell, Megaphone, CalendarDays, Video, HandHeart, Users, UserRound, Grid2X2, Church, ChevronRight, LogOut, PlayCircle, HeartHandshake } from "lucide-react";
 
 type MemberData={member?:{name?:string};announcements?:{id:string;title:string;body:string}[];events?:{id:string;title:string;starts_at:string;venue?:string}[];episodes?:{id:string;title:string;speaker?:string;description?:string;audio_url?:string;external_url?:string}[]};
 const shortcuts=[
@@ -15,7 +15,6 @@ const shortcuts=[
 const moreShortcuts=[
  {title:"My Profile",Icon:UserRound,href:"/member/profile"},
  {title:"Prayer Requests",Icon:HeartHandshake,href:"/member/community#prayer"},
- {title:"Attendance",Icon:ClipboardCheck,href:"/member/community#attendance"},
  {title:"Member Directory",Icon:Users,href:"/member/community#directory"}
 ];
 export default function GoshenMobileAppPage(){
