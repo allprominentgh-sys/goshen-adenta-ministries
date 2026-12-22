@@ -108,9 +108,9 @@ const groups = [
       "Support paid staff and organize church volunteers.",
     items: [
       {
-        name: "Worker records",
+        name: "Worker records & personnel directory",
         detail:
-          "Staff and volunteer profiles, roles, contact details, service records and leave.",
+          "Manage pastors, ministry leaders, church workers and volunteers. Active records appear in the member app directory.",
         icon: UserRoundCog,
         href: "/administration/hr",
         ready: true,
@@ -197,7 +197,7 @@ const quickLinks = [
   { name: "Financial reports", detail: "Consolidated church financial summary", icon: FileText, href: "/administration/financial-reports" },
   { name: "Expenditure", detail: "Church expenditure records", icon: ClipboardList, href: "/administration/expenditure" },
   { name: "Payroll", detail: "Staff payroll records", icon: ClipboardList, href: "/administration/payroll" },
-  { name: "Worker records", detail: "Staff and volunteer records", icon: UserRoundCog, href: "/administration/hr" },
+  { name: "Worker records & personnel directory", detail: "Manage personnel shown in the member app", icon: UserRoundCog, href: "/administration/hr" },
   { name: "Member registrations", detail: "Approve new member portal accounts", icon: Users, href: "/administration/member-registrations" },
   { name: "Facilities", detail: "Building maintenance", icon: Wrench, href: "/administration/facilities" },
   { name: "Vendors & contracts", detail: "Supplier and quotation records", icon: Handshake, href: "/administration/vendors" },
