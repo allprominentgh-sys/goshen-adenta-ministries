@@ -15,7 +15,7 @@ const shortcuts=[
 const moreShortcuts=[
  {title:"My Profile",Icon:UserRound,href:"/member/profile"},
  {title:"Prayer Requests",Icon:HeartHandshake,href:"/member/community#prayer"},
- {title:"Member Directory",Icon:Users,href:"/member/community#directory"}
+ {title:"Member Directory",Icon:Users,href:"/member/directory"}
 ];
 export default function GoshenMobileAppPage(){
  const router=useRouter();const [data,setData]=useState<MemberData|null>(null);const [loading,setLoading]=useState(true);const [unread,setUnread]=useState(0);const [showMore,setShowMore]=useState(false);
