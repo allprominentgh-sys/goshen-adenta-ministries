@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const workers = await sql`
       SELECT id, full_name, department, position_title, worker_type
       FROM church_worker_records
-      WHERE status = 'active'
+      WHERE status = 'active' AND show_in_member_directory = TRUE
       ORDER BY
         CASE
           WHEN LOWER(position_title) LIKE '%pastor%' OR LOWER(position_title) LIKE '%minister%' THEN 0
