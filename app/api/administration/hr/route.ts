@@ -18,7 +18,7 @@ async function database(){const sql=getDb();await sql`CREATE TABLE IF NOT EXISTS
  created_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-`;
+)`;
  await sql`ALTER TABLE church_worker_records ADD COLUMN IF NOT EXISTS show_in_member_directory BOOLEAN NOT NULL DEFAULT FALSE`;
  return sql;}
 function validate(b:any){const fullName=String(b.full_name||"").trim(),type=String(b.worker_type||""),department=String(b.department||"").trim(),position=String(b.position_title||"").trim(),phone=String(b.phone||"").trim(),email=String(b.email||"").trim(),startDate=String(b.start_date||""),status=String(b.status||"active"),notes=String(b.notes||"").trim();if(!fullName||fullName.length>160||!["staff","volunteer"].includes(type)||!department||department.length>120||!position||position.length>120||phone.length>40||email.length>254||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||(startDate&&!/^\d{4}-\d{2}-\d{2}$/.test(startDate))||!["active","on_leave","inactive"].includes(status)||notes.length>3000)return null;return{fullName,type,department,position,phone,email,startDate,status,notes,showInDirectory:b.show_in_member_directory===true};}
