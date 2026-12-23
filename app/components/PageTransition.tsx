@@ -25,6 +25,25 @@ export default function PageTransition({ children }: { children: React.ReactNode
     setNavigating(false);
   }, [pathname]);
 
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section:not(.hero), main > .content > .section"));
+    if (!sections.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("scrollRevealVisible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -45px 0px" });
+    sections.forEach((section) => {
+      section.classList.add("scrollReveal");
+      observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return (
     <>
       <div className={`routeProgress ${navigating ? "routeProgressActive" : ""}`} aria-hidden="true">
@@ -39,6 +58,9 @@ export default function PageTransition({ children }: { children: React.ReactNode
         .routeProgress span{display:block;width:32%;height:100%;background:linear-gradient(90deg,#c9a66b,#f1d99b,#8c55a2);transform:translateX(-110%);box-shadow:0 0 12px #c9a66b88}
         .routeProgressActive span{animation:routeProgressMove 1.05s ease-in-out infinite}
         .routePage{animation:routePageEnter .38s cubic-bezier(.2,.7,.2,1) both;transform-origin:top center}
+        .scrollReveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+        .scrollReveal.scrollRevealVisible{opacity:1;transform:translateY(0)}
+
         @keyframes routeProgressMove{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
         @keyframes routePageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
         @media(prefers-reduced-motion:reduce){.routePage{animation:none}.routeProgress,.routeProgress span{animation:none;transition:none}}
