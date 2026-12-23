@@ -259,3 +259,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Animated public-site mobile navigation panel. */
+@media(prefers-reduced-motion:no-preference){
+  .mobileNavPanel{animation:mobileMenuEnter .24s cubic-bezier(.2,.7,.2,1) both;transform-origin:top right}
+  .mobileNavPanel>a{transition:background .2s ease,transform .2s ease,padding .2s ease}
+  .mobileNavPanel>a:hover{background:#f1e8ef;transform:translateX(3px);padding-left:12px}
+  .mobilemenu{transition:transform .2s ease}
+  .mobilemenu:active{transform:scale(.92)}
+  @keyframes mobileMenuEnter{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){.mobileNavPanel,.mobileNavPanel>a,.mobilemenu{animation:none;transition:none}}
