@@ -108,5 +108,19 @@ export default function GoshenMobileAppPage(){
    @keyframes viewerImageIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
    @media(prefers-reduced-motion:reduce){.tile,.galleryPhoto,.featuredServiceCard,.galleryViewer,.galleryViewer>img,.section,.bannerHeading{animation:none;transition:none}}
 
+
+   .grid .tile{animation:dashboardTileIn .42s cubic-bezier(.2,.7,.2,1) both}
+   .grid .tile:nth-child(2){animation-delay:.05s}.grid .tile:nth-child(3){animation-delay:.1s}.grid .tile:nth-child(4){animation-delay:.15s}.grid .tile:nth-child(5){animation-delay:.2s}
+   .moreGrid{animation:moreMenuIn .24s ease both;transform-origin:top center}
+   .tools .bell{transition:transform .22s ease,background .22s ease}
+   .tools .bell:active{transform:scale(.9)}
+   .tools .bell i{animation:unreadPulse 1.8s ease-in-out infinite}
+   .nav a{transition:transform .2s ease,background .2s ease}
+   .nav a:active{transform:scale(.94)}
+   @keyframes dashboardTileIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+   @keyframes moreMenuIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+   @keyframes unreadPulse{0%,100%{box-shadow:0 0 0 0 #f2b54b66}50%{box-shadow:0 0 0 5px #f2b54b00}}
+   @media(prefers-reduced-motion:reduce){.grid .tile,.moreGrid,.tools .bell,.tools .bell i,.nav a{animation:none;transition:none}}
+
   `}</style></main>;
 }
