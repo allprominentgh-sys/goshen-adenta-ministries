@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 import "./globals.css";
+import PageTransition from "./components/PageTransition";
 const siteUrl = "https://goshenmin-adenta.com";
 
 export const metadata: Metadata = {
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(churchStructuredData).replace(/</g, "\\u003c") }}
         />
-        {children}
+        <PageTransition>{children}</PageTransition>
       </body>
     </html>
   );
