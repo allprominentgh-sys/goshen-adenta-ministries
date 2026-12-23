@@ -91,5 +91,22 @@ export default function GoshenMobileAppPage(){
    .nav{position:fixed;z-index:10;bottom:0;left:0;right:0;height:66px;padding:7px 4px max(7px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:linear-gradient(120deg,#ffffffd9,#f8efffe8);border-top:1px solid #ffffff;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:0 -8px 30px #32104412}.nav a{min-width:50px;display:grid;align-content:center;justify-items:center;gap:4px;color:#716579;text-decoration:none}.nav a.active{background:#650c9a;color:white;border-radius:14px;padding:3px 12px}.nav svg{width:20px;height:20px}.nav small{font-size:9px;font-weight:700}
    .loading{min-height:100svh;display:grid;place-content:center;justify-items:center;color:#5d0b8e;background:#fbf9fc}
    @media(min-width:700px){.app{max-width:480px;margin:20px auto;min-height:calc(100svh - 40px);border:1px solid #e8dfea;border-radius:25px;overflow:hidden;box-shadow:0 20px 70px #28103320}.nav{left:50%;right:auto;transform:translateX(-50%);width:480px;border-radius:0 0 25px 25px}}
+
+   /* Soft touch feedback and staggered entrance for member app content. */
+   .tile,.moreGrid,.featuredServiceCard,.galleryPhoto,.update,.sermon,.radioPanel,.panel,.item,.tabs button,.nav a{transition:transform .24s ease,box-shadow .24s ease,background-color .24s ease,border-color .24s ease,opacity .24s ease}
+   .tile:active,.galleryPhoto:active,.tabs button:active,.nav a:active{transform:scale(.97)}
+   .tile:hover,.galleryPhoto:hover,.update:hover,.sermon:hover,.radioPanel:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 12px 28px #32104418}
+   .featuredServiceCard{animation:memberCardEnter .5s ease both}
+   .galleryPhoto{animation:memberCardEnter .45s ease both}
+   .galleryPhoto:nth-child(2n){animation-delay:.05s}.galleryPhoto:nth-child(3n){animation-delay:.1s}
+   .section,.bannerHeading{animation:memberCardEnter .45s ease both}
+   .galleryViewer{animation:viewerFadeIn .22s ease both}
+   .galleryViewer>img{animation:viewerImageIn .28s ease both}
+   .nav a.active{box-shadow:0 5px 15px #650c9a30}
+   @keyframes memberCardEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+   @keyframes viewerFadeIn{from{opacity:0}to{opacity:1}}
+   @keyframes viewerImageIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+   @media(prefers-reduced-motion:reduce){.tile,.galleryPhoto,.featuredServiceCard,.galleryViewer,.galleryViewer>img,.section,.bannerHeading{animation:none;transition:none}}
+
   `}</style></main>;
 }
