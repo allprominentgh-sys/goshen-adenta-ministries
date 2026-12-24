@@ -29,7 +29,7 @@ export function presignGalleryObject(method: "PUT" | "GET", key: string, content
   const { accessKeyId, secretAccessKey, region: configuredRegion } = credentials();
   const base = endpoint();
   // Neon S3 signing must use the region encoded in this branch endpoint.
-  const endpointRegion = base.hostname.match(/\.((?:us|eu|ap)-[a-z]+-\\d)\.aws\.neon\.tech$/)?.[1];
+  const endpointRegion = base.hostname.match(/\.((?:us|eu|ap)-[a-z]+-\d)\.aws\.neon\.tech$/)?.[1];
   const region = endpointRegion || configuredRegion;
   const host = base.host;
   const path = `${base.pathname.replace(/\/$/, "")}/${enc(bucket())}/${key.split("/").map(enc).join("/")}`;
