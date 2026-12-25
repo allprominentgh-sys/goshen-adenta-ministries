@@ -15,6 +15,33 @@ type Photo = {
 
 const emptyPhoto: Photo = { title: "", image_url: "", alt_text: "", caption: "", is_published: true };
 
+const MAX_IMAGE_DIMENSION = 2560;
+const WEBP_QUALITY = 0.84;
+
+async function convertPhotoToWebP(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) throw new Error("Selected file is not an image.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare this photograph.");
+    context.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error("WebP conversion failed in this browser.")), "image/webp", WEBP_QUALITY);
+    });
+    if (blob.type !== "image/webp") throw new Error("This browser does not support WebP conversion. Please use an updated browser.");
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || "photograph";
+    return new File([blob], baseName + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } finally {
+    bitmap.close();
+  }
+}
+
 export default function MediaGalleryPage() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [form, setForm] = useState<Photo>(emptyPhoto);
@@ -63,16 +90,17 @@ export default function MediaGalleryPage() {
         try {
           const extension = file.name.toLowerCase().split(".").pop() || "";
           const mimeByExtension: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
-          const uploadMime = mimeByExtension[extension];
-          if (!uploadMime) throw new Error("Unsupported format. Use JPG, JPEG, PNG or WebP.");
+          if (!mimeByExtension[extension]) throw new Error("Unsupported format. Use JPG, JPEG, PNG or WebP.");
           if (file.size <= 0 || file.size > 100 * 1024 * 1024) throw new Error("File must be larger than 0 bytes and no more than 100 MB.");
+          const webpFile = await convertPhotoToWebP(file);
+          const uploadMime = "image/webp";
           const uploadResponse = await fetch("/api/media/gallery/sign", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ filename: file.name, contentType: uploadMime, size: file.size }),
+            body: JSON.stringify({ filename: webpFile.name, contentType: uploadMime, size: webpFile.size }),
           });
           const uploadData = await uploadResponse.json().catch(() => ({}));
           if (!uploadResponse.ok || !uploadData.key || !uploadData.uploadUrl) throw new Error(uploadData.error || "Could not prepare upload (HTTP " + uploadResponse.status + ").");
-          const storageResponse = await fetch(uploadData.uploadUrl, { method: "PUT", headers: { "Content-Type": uploadMime }, body: file });
+          const storageResponse = await fetch(uploadData.uploadUrl, { method: "PUT", headers: { "Content-Type": uploadMime }, body: webpFile });
           if (!storageResponse.ok) {
             const storageMessage = await storageResponse.text().catch(() => "");
             throw new Error("Neon Storage rejected the file (HTTP " + storageResponse.status + ")" + (storageMessage ? ": " + storageMessage.slice(0, 180) : "") + ".");
@@ -152,7 +180,7 @@ export default function MediaGalleryPage() {
             <label>Album / service title
               <input required value={form.title || ""} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Sunday worship service" />
             </label>
-            <label>Photograph (JPG, JPEG, PNG or WebP; max 100 MB)
+            <label>Photograph (JPG, JPEG, PNG or WebP; max 100 MB — saved as WebP)
               <input
                 required
                 type="file"
@@ -184,7 +212,7 @@ export default function MediaGalleryPage() {
             </label>
             <button className="primaryButton" disabled={busy}>{busy ? "Saving..." : "Save photograph"}</button>
           </form>
-          <p className="uploadHint">Images are uploaded securely to the private Neon Gallery bucket. Select multiple photographs together. Each file can be up to 100 MB. Only JPG, JPEG, PNG and WebP images are accepted.</p>
+          <p className="uploadHint">Every selected photograph is automatically converted to WebP before upload to the private Neon Gallery bucket. Select multiple JPG, JPEG, PNG or WebP photographs together. Original files can be up to 100 MB; images are resized to a maximum 2560-pixel edge and encoded at 84% quality to reduce storage and loading time.</p>
         </section>
 
         <section className="panel libraryPanel">
