@@ -67,7 +67,9 @@ export async function middleware(request: NextRequest) {
   const session = await readAdminSession(request.cookies.get(adminCookieName)?.value);
   if (!session) {
     if (isApi) return expireCookies(NextResponse.json({ error: "Authentication required" }, { status: 401 }), [adminCookieName, adminActivityCookieName]);
-    const url = new URL("/admin/login", request.url);
+    const isAdministrationPath = path === "/administration" || path.startsWith("/administration/");
+    const loginPath = isAdministrationPath ? "/administration/login" : "/admin/login";
+    const url = new URL(loginPath, request.url);
     url.searchParams.set("next", path);
     return expireCookies(NextResponse.redirect(url), [adminCookieName, adminActivityCookieName]);
   }
