@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Church, LockKeyhole } from "lucide-react";
+import { Church, LockKeyhole, Eye, EyeOff } from "lucide-react";
 import styles from "./staff-login.module.css";
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
 export default function StaffLogin({ title, description, endpoint, destination, identifierLabel = "Email address" }: Props) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const isUsername = identifierLabel.toLowerCase() === "username";
@@ -56,9 +57,17 @@ export default function StaffLogin({ title, description, endpoint, destination, 
               placeholder={isUsername ? "Enter your username" : "Enter your staff email"} />
           </label>
           <label>Password
-            <input type="password" autoComplete="current-password" value={password}
-              onChange={event => setPassword(event.target.value)} required maxLength={200}
-              placeholder="Enter your password" />
+            <span className={styles.passwordField}>
+              <input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password}
+                onChange={event => setPassword(event.target.value)} required maxLength={200}
+                placeholder="Enter your password" />
+              <button className={styles.passwordToggle} type="button"
+                onClick={() => setShowPassword(value => !value)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword} title={showPassword ? "Hide password" : "Show password"}>
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </span>
           </label>
           {error && <div className={styles.error} role="alert">{error}</div>}
           <button type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in securely"}</button>
