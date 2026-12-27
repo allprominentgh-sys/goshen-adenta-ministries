@@ -83,7 +83,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "administrator" ? "/administration" : "/admin", request.url));
   }
   const administrationArea = path === "/administration" || path.startsWith("/administration/") || path.startsWith("/api/administration/");
-  if (administrationArea && !["administrator", "super_admin"].includes(role)) {
+  if (administrationArea && role !== "administrator") {
     if (isApi) return NextResponse.json({ error: "Not authorised for Church Administration." }, { status: 403 });
     return NextResponse.redirect(new URL(role === "media" ? "/media" : role === "pastor" ? "/pastor" : "/admin", request.url));
   }
